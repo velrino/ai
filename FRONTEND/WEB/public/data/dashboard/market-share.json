@@ -1,0 +1,27 @@
+{
+  "source": "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=false",
+  "asOf": "2026-12-19T22:51:53.000Z",
+  "currency": "USD",
+  "records": [
+    {
+      "symbol": "BTC",
+      "value": 54.53462143714967
+    },
+    {
+      "symbol": "ETH",
+      "value": 10.967249340367065
+    },
+    {
+      "symbol": "USDT",
+      "value": 9.771444838432652
+    },
+    {
+      "symbol": "USDC",
+      "value": 3.9835601089932933
+    },
+    {
+      "symbol": "other",
+      "value": 20.743124275057326
+    }
+  ]
+}
