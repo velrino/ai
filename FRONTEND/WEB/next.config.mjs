@@ -1,5 +1,10 @@
+const basePath = process.env.PAGES_BASE_PATH ?? ""
+
 export default {
   trailingSlash: true,
-  output: process.env.PAGES_BASE_PATH ? "export" : undefined,
-  basePath: process.env.PAGES_BASE_PATH ?? "",
+  output: basePath ? "export" : undefined,
+  basePath,
+  env: {
+    NEXT_PUBLIC_BASE_API_URL: `${basePath}/data`,
+  },
 }
