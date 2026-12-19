@@ -5,6 +5,7 @@ export default {
   output: basePath ? "export" : undefined,
   basePath,
   env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
     NEXT_PUBLIC_BASE_API_URL: `${basePath}/data`,
   },
 }
