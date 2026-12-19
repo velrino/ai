@@ -35,5 +35,6 @@
   "loadingExperiments": "Loading experiments…",
   "experimentsError": "Could not load experiments.",
   "retry": "Try again",
-  "emptyExperiments": "No experiments found."
+  "emptyExperiments": "No experiments found.",
+  "chooseLanguage": "Choose language"
 }

@@ -35,5 +35,6 @@
   "loadingExperiments": "Carregando experimentos…",
   "experimentsError": "Não foi possível carregar os experimentos.",
   "retry": "Tentar novamente",
-  "emptyExperiments": "Nenhum experimento encontrado."
+  "emptyExperiments": "Nenhum experimento encontrado.",
+  "chooseLanguage": "Escolha o idioma"
 }
