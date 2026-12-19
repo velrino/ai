@@ -1,3 +1,4 @@
+import { dashboard } from "./dashboard.request";
 import { IApiRequestMethod } from "./api.interface";
 import { ApiResources } from "./api.resources";
 import type {
@@ -17,6 +18,7 @@ function isExperiment(value: unknown): value is IApiExperiment {
 }
 
 export const API = {
+  dashboard,
   experiment: {
     async list(signal?: AbortSignal): Promise<IApiExperimentListResponse> {
       const data = await ApiResources.request({
