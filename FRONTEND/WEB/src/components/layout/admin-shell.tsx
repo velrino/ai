@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "@/context/theme-provider";
 import { Header } from "./header";
-import { LanguageSwitch } from "./site-header";
+import { LanguageSwitch } from "@/shared/language/language-switch";
 import { ThemeSwitch } from "../theme-switch";
 import { useLanguage } from "@/shared/language/language";
 import { getCookie } from "@/lib/cookies";

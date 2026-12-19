@@ -11,36 +11,61 @@ import { createTranslator } from "next-intl";
 import en from "../../../messages/en.json";
 import ptBR from "../../../messages/pt-BR.json";
 
-function language(search: string) {
-  const query = new URLSearchParams(search);
-  const portuguese = query.get("lang")?.toLowerCase() === "pt-br";
-  const locale = portuguese ? "pt-BR" : "en";
-  const t = createTranslator({ locale, messages: portuguese ? ptBR : en });
-  const otherLocale = portuguese ? "en" : "pt-BR";
-  query.set("lang", otherLocale);
+export const languages = [
+  { locale: "en-US", label: "English (US)", flag: "us" },
+  { locale: "pt-BR", label: "Português (Brasil)", flag: "br" },
+] as const;
 
-  return {
-    t,
-    locale,
-    otherLocale,
-    switchUrl: `?${query}`,
-    href: (path: string) => path + search,
-  };
+type Locale = (typeof languages)[number]["locale"];
+
+function language(search: string) {
+  const code = new URLSearchParams(search).get("lang")?.toLowerCase();
+  const current = languages.find((item) => item.locale.toLowerCase() === code) ?? languages[0];
+  const t = createTranslator({
+    locale: current.locale,
+    messages: current.locale === "pt-BR" ? ptBR : en,
+  });
+
+  return { t, current, href: (path: string) => path + search };
 }
 
-const LanguageContext = createContext(language(""));
+const LanguageContext = createContext<{
+  value: ReturnType<typeof language>;
+  selectLanguage: (locale: Locale) => void;
+} | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [value, setValue] = useState(() => language(""));
+
+  function syncLanguage() {
+    const next = language(window.location.search);
+    document.documentElement.lang = next.current.locale;
+    setValue(next);
+  }
+
   useEffect(() => {
-    const current = language(window.location.search);
-    document.documentElement.lang = current.locale;
-    setValue(current);
+    syncLanguage();
+    window.addEventListener("popstate", syncLanguage);
+    return () => window.removeEventListener("popstate", syncLanguage);
   }, []);
 
-  return <LanguageContext value={value}>{children}</LanguageContext>;
+  function selectLanguage(locale: Locale) {
+    if (locale === value.current.locale) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", locale);
+    window.history.replaceState(null, "", url);
+    syncLanguage();
+  }
+
+  return (
+    <LanguageContext value={{ value, selectLanguage }}>
+      {children}
+    </LanguageContext>
+  );
 }
 
 export function useLanguage() {
-  return useContext(LanguageContext);
+  const context = useContext(LanguageContext);
+  if (!context) throw new Error("LanguageProvider is required");
+  return { ...context.value, selectLanguage: context.selectLanguage };
 }

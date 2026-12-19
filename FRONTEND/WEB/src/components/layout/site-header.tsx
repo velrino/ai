@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Globe, Layers } from "lucide-react";
+import { Layers } from "lucide-react";
+import { LanguageSwitch } from "@/shared/language/language-switch";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/shared/language/language";
 
@@ -15,22 +16,6 @@ export function Brand() {
       <Layers className="size-7 text-orange-600" strokeWidth={2.5} />
       {t("title")}
     </Link>
-  );
-}
-
-export function LanguageSwitch() {
-  const { otherLocale, switchUrl } = useLanguage();
-  return (
-    <Button asChild variant="ghost" size="sm">
-      <a
-        href={switchUrl}
-        lang={otherLocale}
-        aria-label={otherLocale === "en" ? "English" : "Português (Brasil)"}
-      >
-        <Globe />
-        {otherLocale === "en" ? "EN" : "PT"}
-      </a>
-    </Button>
   );
 }
 
