@@ -31,5 +31,9 @@
   "close": "Fechar",
   "guest": "Visitante",
   "overview": "Visão geral",
-  "completed": "Concluídos"
+  "completed": "Concluídos",
+  "loadingExperiments": "Carregando experimentos…",
+  "experimentsError": "Não foi possível carregar os experimentos.",
+  "retry": "Tentar novamente",
+  "emptyExperiments": "Nenhum experimento encontrado."
 }
