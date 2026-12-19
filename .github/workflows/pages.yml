@@ -28,7 +28,7 @@ jobs:
         working-directory: FRONTEND/WEB
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.29.3
       - uses: actions/setup-node@v5
@@ -40,8 +40,11 @@ jobs:
       - run: pnpm build
         env:
           PAGES_BASE_PATH: /ai
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: FRONTEND/WEB/out
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
