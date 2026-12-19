@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Assistant } from "@/modules/agent";
 import { API } from "@/shared/api/api.request";
 import { useLanguage } from "@/shared/language/language";
 import { useDashboardResource } from "../adapters/hooks/use-dashboard-resource";
@@ -23,7 +24,7 @@ export function MarketOverview() {
 
   const { data } = state;
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 pb-16">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-semibold tracking-tight">
           {t("topCoins")}
@@ -50,6 +51,7 @@ export function MarketOverview() {
       <MarketCharts data={data} />
       <HistoryCharts data={data} />
       <CoinTable coins={data.coins} />
+      <Assistant data={data} />
     </section>
   );
 }

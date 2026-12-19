@@ -22,10 +22,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <SidebarProvider open={open} onOpenChange={setOpen}>
         <SkipToMain />
         <AppSidebar />
+        <div id="agent-dock" className="contents" />
         <SidebarInset
           className={cn(
             // Set content container, so we can use container queries
-            "@container/content min-w-0",
+            "@container/content isolate min-w-0",
 
             // If layout is fixed, set the height
             // to 100svh to prevent overflow
