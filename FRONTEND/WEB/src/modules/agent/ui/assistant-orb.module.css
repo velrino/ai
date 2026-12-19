@@ -1,0 +1,47 @@
+.orb {
+  flex: none;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #67e8f980,
+    0 0 0.32em #22d3ee45;
+}
+.orbits,
+.core {
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbits {
+    animation: revolve 14s linear infinite;
+  }
+  .orbits ellipse {
+    animation: breathe 4.8s ease-in-out infinite alternate;
+  }
+  .orbits ellipse:nth-child(3n) {
+    animation-delay: -1.6s;
+  }
+  .orbits ellipse:nth-child(3n + 1) {
+    animation-delay: -3.2s;
+  }
+  .core {
+    animation: pulse 2.4s ease-in-out infinite alternate;
+  }
+}
+.orb[data-still] * {
+  animation: none;
+}
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  to {
+    ry: 31px;
+  }
+}
+@keyframes pulse {
+  to {
+    transform: scale(0.6);
+    opacity: 0.68;
+  }
+}
