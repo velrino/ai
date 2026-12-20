@@ -2,6 +2,9 @@ export type Placement = "left" | "right" | "float";
 export type Gesture = "move" | "width" | "height" | "both" | "dock";
 export type Viewport = { width: number; height: number };
 export interface PanelPreferences {
+  enterToSend: boolean;
+  animateReplies: boolean;
+  welcomePrompts: boolean;
   placement: Placement;
   dockWidth: number;
   width: number;
@@ -11,6 +14,9 @@ export interface PanelPreferences {
 }
 
 export const defaults: PanelPreferences = {
+  enterToSend: true,
+  animateReplies: true,
+  welcomePrompts: true,
   placement: "right",
   dockWidth: 416,
   width: 416,
@@ -34,7 +40,17 @@ export function parsePreferences(raw: string | null): PanelPreferences {
   )
     return defaults;
   const { placement, dockWidth, width, height, x, y } = value;
-  return { placement, dockWidth, width, height, x, y };
+  return {
+    placement,
+    dockWidth,
+    width,
+    height,
+    x,
+    y,
+    enterToSend: value.enterToSend !== false,
+    animateReplies: value.animateReplies !== false,
+    welcomePrompts: value.welcomePrompts !== false,
+  };
 }
 
 const clamp = (value: number, min: number, max: number) =>
