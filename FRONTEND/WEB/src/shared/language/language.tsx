@@ -18,21 +18,23 @@ export const languages = [
 
 type Locale = (typeof languages)[number]["locale"];
 
+const translators = {
+  "en-US": createTranslator({ locale: "en-US", messages: en }),
+  "pt-BR": createTranslator({ locale: "pt-BR", messages: ptBR }),
+};
+
 function language(search: string | null) {
   const code = new URLSearchParams(search ?? "").get("lang")?.toLowerCase();
   const current =
     languages.find((item) => item.locale.toLowerCase() === code) ??
     languages[0];
-  const t = createTranslator({
-    locale: current.locale,
-    messages: current.locale === "pt-BR" ? ptBR : en,
-  });
-
+  const t = translators[current.locale];
   return { t, current, search, href: (path: string) => path + (search ?? "") };
 }
 
 const LanguageContext = createContext<{
   value: ReturnType<typeof language>;
+  replaceQuery: (key: string, value: string) => void;
   pushQuery: (key: string, value: string) => void;
   selectLanguage: (locale: Locale) => void;
 } | null>(null);
@@ -59,16 +61,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     syncLanguage();
   }
 
-  function selectLanguage(locale: Locale) {
-    if (locale === value.current.locale) return;
+  function replaceQuery(key: string, next: string) {
     const url = new URL(window.location.href);
-    url.searchParams.set("lang", locale);
+    url.searchParams.set(key, next);
     window.history.replaceState(null, "", url);
     syncLanguage();
   }
 
+  function selectLanguage(locale: Locale) {
+    if (locale !== value.current.locale) replaceQuery("lang", locale);
+  }
   return (
-    <LanguageContext value={{ value, selectLanguage, pushQuery }}>
+    <LanguageContext value={{ value, selectLanguage, pushQuery, replaceQuery }}>
       {children}
     </LanguageContext>
   );
@@ -80,6 +84,7 @@ export function useLanguage() {
   return {
     ...context.value,
     pushQuery: context.pushQuery,
+    replaceQuery: context.replaceQuery,
     selectLanguage: context.selectLanguage,
   };
 }
