@@ -7,6 +7,7 @@
 | Crypto | CVE | Universe |
 | :---: | :---: | :---: |
 | [![Crypto homepage with an animated Bitcoin coin](DOCS/ASSETS/CRYPTO/home.png)](https://velrino.github.io/ai/?domain=crypto) | [![CVE homepage with a city of color-coded vulnerability towers](DOCS/ASSETS/CVE/home.png)](https://velrino.github.io/ai/?domain=cve) | [![Universe homepage with a sunlit view of Earth](DOCS/ASSETS/UNIVERSE/home.png)](https://velrino.github.io/ai/?domain=universe) |
+| [![Scroll preview through the Crypto homepage](DOCS/ASSETS/CRYPTO/home-scroll.webp)](https://velrino.github.io/ai/?domain=crypto) | [![Scroll preview through the CVE homepage](DOCS/ASSETS/CVE/home-scroll.webp)](https://velrino.github.io/ai/?domain=cve) | [![Scroll preview through the Universe homepage](DOCS/ASSETS/UNIVERSE/home-scroll.webp)](https://velrino.github.io/ai/?domain=universe) |
 | [Open home](https://velrino.github.io/ai/?domain=crypto) | [Open home](https://velrino.github.io/ai/?domain=cve) | [Open home](https://velrino.github.io/ai/?domain=universe) |
 | [View source](FRONTEND/WEB/src/modules/home/crypto/) | [View source](FRONTEND/WEB/src/modules/home/cve/) | [View source](FRONTEND/WEB/src/modules/home/universe/) |
 | [![Market dashboard screenshot](DOCS/ASSETS/CRYPTO/dashboard.png)](https://velrino.github.io/ai/admin/?domain=crypto) | [![Vulnerability dashboard screenshot](DOCS/ASSETS/CVE/dashboard.png)](https://velrino.github.io/ai/admin/?domain=cve) | [![Solar System dashboard screenshot](DOCS/ASSETS/UNIVERSE/dashboard.png)](https://velrino.github.io/ai/admin/?domain=universe) |
