@@ -4,6 +4,7 @@ import type {
   DomainAdapter,
   Translate,
   TableData,
+  Overview,
 } from "@/shared/dashboard/types";
 import { snapshot } from "@/shared/dashboard/provider";
 
@@ -52,15 +53,79 @@ export function CveAdapter(
       ];
     },
     async getSeries() {
+      const rows = await read();
       const counts = new Map<string, number>();
-      for (const { published } of await read())
+      for (const { published } of rows)
         counts.set(published, (counts.get(published) ?? 0) + 1);
       const name = label("published");
+      const dates = [...counts.keys()].sort();
+      const products = [...new Set(rows.map((r) => r.product))];
+      const levels = ["critical", "high", "medium", "low"] as const;
+      const overview: Overview = {
+        title: label("total"),
+        caption: t("sample"),
+        filter: { query: "queue", label: label("filter") },
+        distribution: {
+          title: label("bySeverity"),
+          description: label("total"),
+          points: levels.map((level) => ({
+            label: label(level),
+            value: rows.length
+              ? (100 * rows.filter((r) => r.severity === level).length) /
+                rows.length
+              : 0,
+          })),
+        },
+        rankings: [
+          {
+            title: label("products"),
+            description: label("total"),
+            points: products
+              .map((product) => ({
+                label: product,
+                value: rows.filter((r) => r.product === product).length,
+              }))
+              .sort((a, b) => b.value - a.value)
+              .slice(0, 5),
+          },
+          {
+            title: label("byStatus"),
+            description: t("sample"),
+            points: (["open", "resolved"] as const).map((status) => ({
+              label: label(status),
+              value: rows.filter((r) => r.status === status).length,
+            })),
+          },
+        ],
+        history: {
+          title: label("timeline"),
+          selector: label("product"),
+          items: [
+            { id: "", label: label("allProducts") },
+            ...products.map((id) => ({ id, label: id })),
+          ],
+          primary: { title: name },
+          secondary: { title: label("runningTotal") },
+          samples(id) {
+            let total = 0;
+            return dates.map((date) => {
+              const count = rows.filter(
+                (r) => (!id || r.product === id) && r.published === date,
+              ).length;
+              total += count;
+              return {
+                time: Date.parse(date),
+                primary: count,
+                secondary: total,
+              };
+            });
+          },
+        },
+      };
       return {
+        overview,
         series: [name],
-        points: [...counts.keys()]
-          .sort()
-          .map((t) => ({ t, [name]: counts.get(t)! })),
+        points: dates.map((t) => ({ t, [name]: counts.get(t)! })),
       };
     },
     async getTable(): Promise<TableData> {
@@ -76,6 +141,13 @@ export function CveAdapter(
         ],
         rows: (await read()).map((r) => ({
           ...r,
+          groups: [
+            "total",
+            r.status,
+            ...(r.status === "open" && r.severity === "critical"
+              ? ["critical"]
+              : []),
+          ],
           state: r.status,
           isCritical: r.status === "open" && r.severity === "critical",
           status: label(r.status === "resolved" ? "resolvedItem" : r.status),
