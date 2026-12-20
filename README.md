@@ -6,6 +6,8 @@ I use this personal project to learn about AI by building small experiments. Eac
 
 ## Switch dashboard contexts
 
+The first visit to the homepage without a `domain` parameter opens an experience picker. A browser storage flag keeps it from opening again automatically. Direct domain links skip it.
+
 Choose a context in the header and select **Apply** to stay on the same page in a different domain. The URL stores the selection alongside the language. Use `?domain=crypto` for the market dashboard, `?domain=cve` for vulnerability triage or `?domain=universe` for the Solar System atlas. Missing or unknown domains default to Crypto.
 
 The CVE view uses [fictional findings](FRONTEND/WEB/public/data/security/dashboard/findings.json) for its counts, daily chart, table and summary. It has no live security feed. The [domain registry](FRONTEND/WEB/src/lib/domains/registry.ts) connects each adapter to a local provider. Future server providers can implement the [same data contract](FRONTEND/WEB/src/shared/dashboard/types.ts).
@@ -14,9 +16,9 @@ The [Solar System atlas](FRONTEND/WEB/src/modules/universe/) uses a [local plane
 
 ## Explore the homepages
 
-Scroll or use the chapter buttons to pull back from each scene. Pause stops ambient motion. Reduced motion switches directly between chapters.
+Scroll or use the chapter buttons to pull back from each scene. The system reduced motion preference stops ambient animation and switches directly between chapters.
 
-- [Crypto](https://velrino.github.io/ai/?domain=crypto) moves from Bitcoin to the top 50 and a transaction network. The last scene reads rolling Bitcoin and Ethereum totals from [Blockchair](https://api.blockchair.com/stats) once a minute while visible. One animated pulse represents roughly 1,000 transactions. An offline illustration replaces the count if the request fails.
+- [Crypto](https://velrino.github.io/ai/?domain=crypto) moves from Bitcoin to the top 50 and a transaction network before revealing a globe with illustrative routes. The last two scenes read rolling Bitcoin and Ethereum totals from [Blockchair](https://api.blockchair.com/stats) once a minute while visible. One animated pulse represents roughly 1,000 transactions. An offline illustration replaces the count if the request fails.
 - [CVE](https://velrino.github.io/ai/?domain=cve) maps sample findings to product towers and ends on an illustrative globe. Network locations are fictional.
 - [Universe](https://velrino.github.io/ai/?domain=universe) travels from Earth through the Solar System and Milky Way to a procedural galaxy field. Both globe views use [NASA’s Blue Marble](https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg).
 
