@@ -1,6 +1,7 @@
 const basePath = process.env.PAGES_BASE_PATH ?? ""
 
 export default {
+  devIndicators: false,
   trailingSlash: true,
   output: basePath ? "export" : undefined,
   basePath,
