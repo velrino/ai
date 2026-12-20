@@ -1,6 +1,6 @@
 # AI Experiments
 
-I use this personal project to learn about AI by building small experiments. Each domain has its own homepage and dashboard. The domains share navigation, language controls, UI primitives and data access.
+I use this personal project to learn about AI by building small experiments. Each domain has its own homepage. All domains use the [same admin dashboard](FRONTEND/WEB/src/shared/dashboard/dashboard.tsx). Adapters supply chart data, labels, controls and table columns.
 
 [Open the dashboard in English](https://velrino.github.io/ai/admin/?lang=en-US) · [Abrir em português](https://velrino.github.io/ai/admin/?lang=pt-BR)
 
@@ -20,7 +20,9 @@ Scroll or use the chapter buttons to pull back from each scene. Pause stops ambi
 - [CVE](https://velrino.github.io/ai/?domain=cve) maps sample findings to product towers and ends on an illustrative globe. Network locations are fictional.
 - [Universe](https://velrino.github.io/ai/?domain=universe) travels from Earth through the Solar System and Milky Way to a procedural galaxy field. Both globe views use [NASA’s Blue Marble](https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg).
 
-## Try the market assistant
+## Try the dashboard assistant
+
+In CVE and Universe, open the assistant to summarize the data, list key figures or search table records by keyword. In Crypto, the same panel supports market comparisons and asset cards.
 
 Open the blue orb on the dashboard or press **Ctrl+J** (**⌘+J** on macOS). Try one of these prompts, then compare the answer with the charts and the searchable ranking.
 
