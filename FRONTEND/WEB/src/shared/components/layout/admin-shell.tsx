@@ -12,7 +12,7 @@ import { SidebarInset, SidebarProvider } from "@/shared/components/ui/sidebar";
 import { AppSidebar } from "@/shared/components/layout/app-sidebar";
 import { SkipToMain } from "@/shared/components/skip-to-main";
 
-export function CryptoShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(true);
   useEffect(() => setOpen(getCookie("ai_sidebar_state") !== "false"), []);
 

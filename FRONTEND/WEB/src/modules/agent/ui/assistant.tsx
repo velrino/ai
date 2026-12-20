@@ -11,7 +11,7 @@ import {
 } from "@/shared/components/ui/tooltip";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { cn } from "@/shared/lib/utils";
-import type { IApiDashboard } from "@/shared/api/interfaces/dashboard";
+import type { DashboardData } from "@/shared/dashboard/use-domain-data";
 import { useLanguage } from "@/shared/language/language";
 import { AssistantMessage, type Turn } from "./assistant-message";
 import { AssistantComposer } from "./assistant-composer";
@@ -21,7 +21,7 @@ import { PanelOptions } from "./panel-options";
 import { PanelHandles } from "./panel-controls";
 import { AssistantPrompts } from "./assistant-prompts";
 
-export function Assistant({ data }: { data: IApiDashboard }) {
+export function Assistant({ dashboard }: { dashboard: DashboardData }) {
   const { t, current } = useLanguage();
   const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
@@ -46,12 +46,17 @@ export function Assistant({ data }: { data: IApiDashboard }) {
   const input = useRef<HTMLTextAreaElement>(null);
   const followReply = useRef(true);
   const body = useRef<HTMLDivElement>(null);
-  const date = new Date(data.asOf).toLocaleDateString(current.locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const market = "market" in dashboard.series ? dashboard.series.market : null;
+  const name = market ? t("agent.name") : t("contexts.assistant");
+  const openLabel = market ? t("agent.open") : name;
+  const date =
+    market &&
+    new Date(market.asOf).toLocaleDateString(current.locale, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
 
   const showPrompts = suggestions || draft.trim() === "/";
 
@@ -127,7 +132,7 @@ export function Assistant({ data }: { data: IApiDashboard }) {
           <Dialog.Trigger asChild>
             <button
               type="button"
-              aria-label={t("agent.open")}
+              aria-label={openLabel}
               aria-keyshortcuts="Control+j Meta+j"
               className={cn(
                 "fixed end-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 rounded-full shadow-[0_6px_24px_#0891b24d] outline-offset-4 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-cyan-500 motion-reduce:transition-none",
@@ -139,7 +144,7 @@ export function Assistant({ data }: { data: IApiDashboard }) {
           </Dialog.Trigger>
         </TooltipTrigger>
         <TooltipContent side="left" sideOffset={10}>
-          {t("agent.open")}
+          {openLabel}
         </TooltipContent>
       </Tooltip>
       <Dialog.Portal container={mobile ? undefined : panel.container}>
@@ -212,12 +217,14 @@ export function Assistant({ data }: { data: IApiDashboard }) {
             )}
             <div className="ms-2 min-w-0 flex-1">
               <Dialog.Title className="text-sm font-semibold">
-                {options ? t("agent.layout") : t("agent.name")}
+                {options ? t("agent.layout") : name}
               </Dialog.Title>
               <Dialog.Description className="text-xs text-muted-foreground">
                 {options
                   ? t("agent.optionsHint")
-                  : t("agent.snapshot", { date })}
+                  : date
+                    ? t("agent.snapshot", { date })
+                    : dashboard.series.overview.title}
               </Dialog.Description>
             </div>
             {!options && !!turns.length && (
@@ -280,35 +287,40 @@ export function Assistant({ data }: { data: IApiDashboard }) {
                       {t("agent.welcome")}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {t("agent.intro")}
+                      {market ? t("agent.intro") : t("contexts.ask")}
                     </p>
                   </div>
                   {panel.prefs.welcomePrompts && (
-                    <AssistantPrompts onSend={send} />
+                    <AssistantPrompts market={!!market} onSend={send} />
                   )}
                 </div>
               ) : (
                 <div className="space-y-4">
                   <ol
                     role="log"
-                    aria-label={t("agent.name")}
+                    aria-label={name}
                     className="space-y-6 text-sm"
                   >
                     {turns.map((turn, index) => (
                       <AssistantMessage
                         key={index}
                         turn={turn}
-                        data={data}
+                        data={market ?? dashboard}
                         typing={typing && index === turns.length - 1}
                         onComplete={finishTyping}
                       />
                     ))}
                   </ol>
-                  {showPrompts && <AssistantPrompts onSend={send} />}
+                  {showPrompts && (
+                    <AssistantPrompts market={!!market} onSend={send} />
+                  )}
                 </div>
               )}
             </div>
             <AssistantComposer
+              placeholder={
+                market ? t("agent.placeholder") : t("contexts.search")
+              }
               input={input}
               draft={draft}
               setDraft={setDraft}

@@ -1,21 +1,13 @@
-import type {
-  IApiDashboard,
-  IApiChartPoint,
-} from "@/shared/api/interfaces/dashboard";
+import type { IApiDashboard } from "@/shared/api/interfaces/dashboard";
 import type {
   DataProvider,
   DomainAdapter,
   Translate,
   TableData,
+  Overview,
 } from "@/shared/dashboard/types";
 import { snapshot } from "@/shared/dashboard/provider";
-import { getHistory } from "./market-history";
-
-export interface MarketOverviewDTO {
-  data: IApiDashboard;
-  volumes: IApiChartPoint[];
-  movers: IApiChartPoint[];
-}
+import { getHistory, periods } from "./market-history";
 
 export function CryptoAdapter(
   provider: DataProvider<IApiDashboard>,
@@ -55,14 +47,88 @@ export function CryptoAdapter(
       return {
         series: ["volume", "change"],
         points,
-        market: {
-          data,
-          volumes: volumes.map((c) => ({
-            symbol: c.symbol,
-            value: c.volume24h,
-          })),
-          movers: movers.map((c) => ({ symbol: c.symbol, value: c.change24h })),
-        } satisfies MarketOverviewDTO,
+        market: data,
+        overview: {
+          title: t("topCoins"),
+          caption: t("snapshot"),
+          asOf: data.asOf,
+          source: {
+            label: "USD · CoinGecko",
+            href: "https://www.coingecko.com/",
+          },
+          distribution: {
+            title: t("marketShare"),
+            description: t("withinTop"),
+            points: data.share.map(({ symbol, value }) => ({
+              label: symbol === "other" ? t("other") : symbol,
+              value,
+            })),
+          },
+          rankings: [
+            {
+              title: t("tradingVolume"),
+              description: t("volumeHint"),
+              points: volumes.map((c) => ({
+                label: c.symbol,
+                value: c.volume24h,
+              })),
+            },
+            {
+              title: t("movers"),
+              description: t("moversHint"),
+              points: movers.map((c) => ({
+                label: c.symbol,
+                value: c.change24h,
+              })),
+              signedPercent: true,
+              format: {
+                style: "percent",
+                signDisplay: "exceptZero",
+                maximumFractionDigits: 2,
+              },
+            },
+          ],
+          history: {
+            title: t("history"),
+            selector: t("asset"),
+            items: data.coins.map((c) => ({
+              id: c.id,
+              label: c.symbol + " · " + c.name,
+            })),
+            note: "00:00 UTC",
+            defaultPeriod: "month",
+            periods: periods.map((id) => ({ id, label: t(id) })),
+            primary: {
+              title: t("dailyVolume"),
+              format: {
+                style: "currency",
+                currency: "USD",
+                currencyDisplay: "narrowSymbol",
+                notation: "compact",
+                maximumFractionDigits: 2,
+              },
+            },
+            secondary: {
+              title: t("relativePrice"),
+              signedPercent: true,
+              format: {
+                style: "percent",
+                signDisplay: "exceptZero",
+                maximumFractionDigits: 2,
+              },
+            },
+            samples: (id, period) =>
+              getHistory(
+                data.history,
+                id,
+                periods.find((p) => p === period) ?? "month",
+              ).map((row) => ({
+                time: row.time,
+                primary: row.volume,
+                secondary: row.change,
+              })),
+          },
+        } satisfies Overview,
       };
     },
     async getTable(): Promise<TableData> {

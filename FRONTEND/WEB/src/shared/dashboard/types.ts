@@ -12,6 +12,7 @@ export interface SeriesPoint {
   [series: string]: number | string;
 }
 export interface SeriesData {
+  overview: Overview;
   series: string[];
   points: SeriesPoint[];
 }

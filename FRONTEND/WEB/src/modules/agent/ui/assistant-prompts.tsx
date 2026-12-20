@@ -17,17 +17,39 @@ const icons = {
   compare: GitCompareArrows,
 };
 
-export function AssistantPrompts({ onSend }: { onSend: (turn: Turn) => void }) {
+export function AssistantPrompts({
+  market,
+  onSend,
+}: {
+  market: boolean;
+  onSend: (turn: Turn) => void;
+}) {
   const { t } = useLanguage();
+  const prompts = market
+    ? shortcuts.map((action: Shortcut) => ({
+        question: t(`agent.${action}`),
+        action,
+        Icon: icons[action],
+      }))
+    : [
+        {
+          question: t("contexts.summaryPrompt"),
+          action: "summary" as const,
+          Icon: ChartColumn,
+        },
+        {
+          question: t("contexts.metricsPrompt"),
+          action: "metrics" as const,
+          Icon: GitCompareArrows,
+        },
+      ];
   return (
     <div
       role="group"
       aria-label={t("agent.prompts")}
       className="grid w-full gap-2"
     >
-      {shortcuts.map((action: Shortcut) => {
-        const Icon = icons[action];
-        const question = t(`agent.${action}`);
+      {prompts.map(({ question, action, Icon }) => {
         return (
           <Button
             key={action}

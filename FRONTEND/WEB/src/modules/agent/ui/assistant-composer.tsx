@@ -5,6 +5,7 @@ import { useLanguage } from "@/shared/language/language";
 import type { Turn } from "./assistant-message";
 
 type ComposerProps = {
+  placeholder: string;
   input: RefObject<HTMLTextAreaElement | null>;
   draft: string;
   setDraft: (value: string) => void;
@@ -16,6 +17,7 @@ type ComposerProps = {
 };
 
 export function AssistantComposer({
+  placeholder,
   input,
   draft,
   setDraft,
@@ -38,8 +40,8 @@ export function AssistantComposer({
         ref={input}
         rows={1}
         maxLength={2000}
-        aria-label={t("agent.placeholder")}
-        placeholder={t("agent.placeholder")}
+        aria-label={placeholder}
+        placeholder={placeholder}
         className="max-h-32 min-h-8 min-w-0 flex-1 field-sizing-content resize-none bg-transparent px-2 py-1 outline-none placeholder:text-muted-foreground md:text-sm"
         value={draft}
         onChange={(e) => {
