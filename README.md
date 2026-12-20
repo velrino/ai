@@ -1,8 +1,24 @@
 # AI Experiments
 
-I use this personal project to learn about AI by building small experiments. My current focus is cryptocurrency. The first experiment explores how a chat interface can help someone compare coins and understand market data.
+I use this personal project to learn about AI by building small experiments. Each domain has its own homepage and dashboard. The domains share navigation, language controls, UI primitives and data access.
 
 [Open the dashboard in English](https://velrino.github.io/ai/admin/?lang=en-US) · [Abrir em português](https://velrino.github.io/ai/admin/?lang=pt-BR)
+
+## Switch dashboard contexts
+
+Choose a context in the header and select **Apply** to stay on the same page in a different domain. The URL stores the selection alongside the language. Use `?domain=crypto` for the market dashboard, `?domain=cve` for vulnerability triage or `?domain=universe` for the Solar System atlas. Missing or unknown domains default to Crypto.
+
+The CVE view uses [fictional findings](FRONTEND/WEB/public/data/security/dashboard/findings.json) for its counts, daily chart, table and summary. It has no live security feed. The [domain registry](FRONTEND/WEB/src/lib/domains/registry.ts) connects each adapter to a local provider. Future server providers can implement the [same data contract](FRONTEND/WEB/src/shared/dashboard/types.ts).
+
+The [Solar System atlas](FRONTEND/WEB/src/modules/universe/) uses a [local planet catalog](FRONTEND/WEB/public/data/universe/dashboard/planets.json) based on the [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/). Orbit progress is elapsed days divided by the mean orbital period. Planet artwork is illustrative.
+
+## Explore the homepages
+
+Scroll or use the chapter buttons to pull back from each scene. Pause stops ambient motion. Reduced motion switches directly between chapters.
+
+- [Crypto](https://velrino.github.io/ai/?domain=crypto) moves from Bitcoin to the top 50 and a transaction network. The last scene reads rolling Bitcoin and Ethereum totals from [Blockchair](https://api.blockchair.com/stats) once a minute while visible. One animated pulse represents roughly 1,000 transactions. An offline illustration replaces the count if the request fails.
+- [CVE](https://velrino.github.io/ai/?domain=cve) maps sample findings to product towers and ends on an illustrative globe. Network locations are fictional.
+- [Universe](https://velrino.github.io/ai/?domain=universe) travels from Earth through the Solar System and Milky Way to a procedural galaxy field. Both globe views use [NASA’s Blue Marble](https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg).
 
 ## Try the market assistant
 
@@ -14,7 +30,7 @@ Open the blue orb on the dashboard or press **Ctrl+J** (**⌘+J** on macOS). Try
 | `BTC vs ETH` | Side-by-side cards you can scroll through |
 | `Top gainers` | The five biggest gains over the last 24 hours in the snapshot |
 
-The assistant matches names, symbols and keywords in English and Brazilian Portuguese. It uses the same [CoinGecko snapshot](FRONTEND/WEB/public/data/dashboard/) as the dashboard, covering 50 coins and up to 365 days of history. Prices are in USD. The dashboard shows when the snapshot was taken.
+The assistant matches names, symbols and keywords in English and Brazilian Portuguese. It uses the same [CoinGecko snapshot](FRONTEND/WEB/public/data/crypto/dashboard/) as the dashboard, covering 50 coins and up to 365 days of history. Prices are in USD. The dashboard shows when the snapshot was taken.
 
 Replies are rule-based. The typing effect is visual, and the app runs without an LLM, API key or live market feed.
 
@@ -34,8 +50,12 @@ Open [localhost:3000/admin/](http://localhost:3000/admin/). Use the language pic
 
 - [Market queries](FRONTEND/WEB/src/modules/agent/domain/market-query.ts) match prompts to coins and rank the results.
 - [Assistant UI](FRONTEND/WEB/src/modules/agent/ui/) renders the animated orb, conversation and market cards.
-- [Dashboard](FRONTEND/WEB/src/modules/admin/home/) displays market share, trading volume, price changes and the top 50 table.
+- [Dashboard](FRONTEND/WEB/src/modules/crypto/) displays market share, trading volume, price changes and the top 50 table.
 - [Data layer](FRONTEND/WEB/src/shared/api/) loads the local JSON files. To refresh them from CoinGecko, run `node scripts/dashboard-data.mjs` from `FRONTEND/WEB`.
+
+## Add a domain
+
+Create a module under `FRONTEND/WEB/src/modules/` with its own `home.tsx`, `dashboard.tsx` and adapter. Add its ID to [DomainId](FRONTEND/WEB/src/shared/dashboard/types.ts), wire its provider into the [registry](FRONTEND/WEB/src/lib/domains/registry.ts), then register both lazy pages in [DomainPage](FRONTEND/WEB/src/app/domain-page.tsx). Add a [switcher icon](FRONTEND/WEB/src/shared/dashboard/context-switcher-modal.tsx) and labels in both language catalogs. Keep reusable primitives, API clients, hooks and utilities under [shared](FRONTEND/WEB/src/shared/).
 
 ## Check and deploy
 
