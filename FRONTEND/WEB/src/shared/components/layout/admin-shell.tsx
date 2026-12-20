@@ -36,7 +36,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             "peer-data-[variant=inset]:has-data-[layout=fixed]:h-[calc(100svh-(var(--spacing)*4))]",
           )}
         >
-          <Header>
+          <Header fixed>
             <ContextSwitcherModal />
             <LanguageSwitch />
             <ThemeSwitch />
