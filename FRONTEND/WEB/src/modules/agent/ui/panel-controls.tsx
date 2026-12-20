@@ -1,70 +1,7 @@
-import {
-  Check,
-  PanelLeft,
-  PanelRight,
-  PictureInPicture2,
-  RotateCcw,
-  Settings2,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useLanguage } from "@/shared/language/language";
 import { cn } from "@/lib/utils";
 import type { Panel } from "../adapters/hooks/use-panel";
 import { defaults } from "../domain/panel";
-
-const modes = [
-  ["right", PanelRight],
-  ["left", PanelLeft],
-  ["float", PictureInPicture2],
-] as const;
-
-export function PanelMenu({ panel }: { panel: Panel }) {
-  const { t } = useLanguage();
-  return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          size="icon"
-          variant="ghost"
-          title={t("agent.layout")}
-          aria-label={t("agent.layout")}
-        >
-          <Settings2 />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
-        {modes.map(([placement, Icon]) => (
-          <DropdownMenuItem
-            className="cursor-pointer"
-            key={placement}
-            onSelect={() => panel.save({ ...panel.prefs, placement })}
-          >
-            <Icon />
-            {t(`agent.${placement}`)}
-            {panel.prefs.placement === placement && (
-              <Check className="ms-auto" />
-            )}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={() => panel.save(defaults)}
-        >
-          <RotateCcw />
-          {t("agent.reset")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 export function PanelHandles({ panel }: { panel: Panel }) {
   const { t } = useLanguage();

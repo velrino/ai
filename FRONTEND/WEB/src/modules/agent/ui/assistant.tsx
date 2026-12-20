@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog } from "radix-ui";
-import { Trash2, X } from "lucide-react";
+import { ArrowLeft, Settings2, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -17,14 +17,24 @@ import { AssistantMessage, type Turn } from "./assistant-message";
 import { AssistantComposer } from "./assistant-composer";
 import { AssistantOrb } from "./assistant-orb";
 import { usePanel } from "../adapters/hooks/use-panel";
-import { PanelHandles, PanelMenu } from "./panel-controls";
+import { PanelOptions } from "./panel-options";
+import { PanelHandles } from "./panel-controls";
 import { AssistantPrompts } from "./assistant-prompts";
 
 export function Assistant({ data }: { data: IApiDashboard }) {
   const { t, current } = useLanguage();
   const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
+  const [options, setOptions] = useState(false);
+  const gear = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
   const panel = usePanel();
+  function switchView(show: boolean) {
+    setOptions(show);
+    requestAnimationFrame(() =>
+      (show ? back : gear).current?.focus({ preventScroll: true }),
+    );
+  }
   const { placement } = panel.prefs;
   const floating = placement === "float" && !mobile;
   const { width, height, x, y, dockWidth } = panel.box;
@@ -34,6 +44,7 @@ export function Assistant({ data }: { data: IApiDashboard }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [suggestions, setSuggestions] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
+  const followReply = useRef(true);
   const body = useRef<HTMLDivElement>(null);
   const date = new Date(data.asOf).toLocaleDateString(current.locale, {
     day: "numeric",
@@ -73,14 +84,28 @@ export function Assistant({ data }: { data: IApiDashboard }) {
   useEffect(() => {
     if (!open) return;
     const frame = requestAnimationFrame(() => {
-      if (body.current) body.current.scrollTop = body.current.scrollHeight;
+      if (body.current && followReply.current)
+        body.current.scrollTop = body.current.scrollHeight;
     });
     return () => cancelAnimationFrame(frame);
   }, [open, turns, showPrompts, typing]);
 
+  function clearConversation() {
+    setTurns([]);
+    setTyping(false);
+    setDraft("");
+    setSuggestions(false);
+    setOptions(false);
+    requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+  }
+
   function send(turn: Turn) {
     if (!turn.question.trim()) return;
-    setTyping(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    followReply.current = true;
+    setTyping(
+      panel.prefs.animateReplies &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
     setTurns((previous) => [...previous, turn]);
     setSuggestions(false);
     setDraft("");
@@ -88,7 +113,11 @@ export function Assistant({ data }: { data: IApiDashboard }) {
   }
 
   useEffect(() => {
-    if (!open) setTyping(false);
+    if (!open) {
+      setTyping(false);
+      setOptions(false);
+      followReply.current = true;
+    }
   }, [open]);
 
   return (
@@ -119,6 +148,12 @@ export function Assistant({ data }: { data: IApiDashboard }) {
         )}
         <Dialog.Content
           data-agent-panel=""
+          onEscapeKeyDown={(event) => {
+            if (options) {
+              event.preventDefault();
+              switchView(false);
+            }
+          }}
           onOpenAutoFocus={(e) => {
             if (!mobile) {
               e.preventDefault();
@@ -141,7 +176,7 @@ export function Assistant({ data }: { data: IApiDashboard }) {
             mobile
               ? "fixed inset-x-0 bottom-0 z-50 h-dvh"
               : floating
-                ? "fixed rounded-2xl border shadow-2xl [&>form]:mb-6"
+                ? "fixed rounded-2xl border shadow-2xl [&_form]:mb-6"
                 : "fixed top-0 h-dvh self-start shadow-lg min-[1101px]:sticky min-[1101px]:shadow-none",
             !mobile &&
               placement === "right" &&
@@ -161,32 +196,53 @@ export function Assistant({ data }: { data: IApiDashboard }) {
             tabIndex={floating ? 0 : undefined}
             title={floating ? t("agent.move") : undefined}
           >
-            <AssistantOrb size={32} />
+            {options ? (
+              <Button
+                ref={back}
+                variant="ghost"
+                size="icon"
+                aria-label={t("agent.back")}
+                title={t("agent.back")}
+                onClick={() => switchView(false)}
+              >
+                <ArrowLeft />
+              </Button>
+            ) : (
+              <AssistantOrb size={32} active={typing} />
+            )}
             <div className="ms-2 min-w-0 flex-1">
               <Dialog.Title className="text-sm font-semibold">
-                {t("agent.name")}
+                {options ? t("agent.layout") : t("agent.name")}
               </Dialog.Title>
               <Dialog.Description className="text-xs text-muted-foreground">
-                {t("agent.snapshot", { date })}
+                {options
+                  ? t("agent.optionsHint")
+                  : t("agent.snapshot", { date })}
               </Dialog.Description>
             </div>
-            {!!turns.length && (
+            {!options && !!turns.length && (
               <Button
                 variant="ghost"
                 size="icon"
                 title={t("agent.clear")}
                 aria-label={t("agent.clear")}
-                onClick={() => {
-                  setTurns([]);
-                  setDraft("");
-                  setSuggestions(false);
-                  input.current?.focus();
-                }}
+                onClick={clearConversation}
               >
                 <Trash2 />
               </Button>
             )}
-            {!mobile && <PanelMenu panel={panel} />}
+            {!options && (
+              <Button
+                ref={gear}
+                variant="ghost"
+                size="icon"
+                title={t("agent.layout")}
+                aria-label={t("agent.layout")}
+                onClick={() => switchView(true)}
+              >
+                <Settings2 />
+              </Button>
+            )}
             <Dialog.Close asChild>
               <Button
                 variant="ghost"
@@ -198,53 +254,71 @@ export function Assistant({ data }: { data: IApiDashboard }) {
               </Button>
             </Dialog.Close>
           </header>
-          <div
-            ref={body}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5"
-          >
-            {turns.length === 0 ? (
-              <div className="mx-auto flex min-h-full max-w-sm flex-col items-center justify-center gap-5">
-                <AssistantOrb size={76} />
-                <div className="text-center">
-                  <h2 className="text-2xl font-semibold tracking-tight">
-                    {t("agent.welcome")}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t("agent.intro")}
-                  </p>
+          {options && (
+            <PanelOptions
+              panel={panel}
+              mobile={mobile}
+              canClear={!!turns.length || !!draft}
+              onClear={clearConversation}
+            />
+          )}
+          <div className={options ? "hidden" : "contents"}>
+            <div
+              ref={body}
+              onScroll={({ currentTarget: el }) => {
+                if (el.clientHeight)
+                  followReply.current =
+                    el.scrollHeight - el.scrollTop - el.clientHeight < 32;
+              }}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {turns.length === 0 ? (
+                <div className="mx-auto flex min-h-full max-w-sm flex-col items-center justify-center gap-5">
+                  <AssistantOrb size={92} />
+                  <div className="text-center">
+                    <h2 className="text-2xl font-semibold tracking-tight">
+                      {t("agent.welcome")}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {t("agent.intro")}
+                    </p>
+                  </div>
+                  {panel.prefs.welcomePrompts && (
+                    <AssistantPrompts onSend={send} />
+                  )}
                 </div>
-                <AssistantPrompts onSend={send} />
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <ol
-                  role="log"
-                  aria-label={t("agent.name")}
-                  className="space-y-6 text-sm"
-                >
-                  {turns.map((turn, index) => (
-                    <AssistantMessage
-                      key={index}
-                      turn={turn}
-                      data={data}
-                      typing={typing && index === turns.length - 1}
-                      onComplete={finishTyping}
-                    />
-                  ))}
-                </ol>
-                {showPrompts && <AssistantPrompts onSend={send} />}
-              </div>
-            )}
+              ) : (
+                <div className="space-y-4">
+                  <ol
+                    role="log"
+                    aria-label={t("agent.name")}
+                    className="space-y-6 text-sm"
+                  >
+                    {turns.map((turn, index) => (
+                      <AssistantMessage
+                        key={index}
+                        turn={turn}
+                        data={data}
+                        typing={typing && index === turns.length - 1}
+                        onComplete={finishTyping}
+                      />
+                    ))}
+                  </ol>
+                  {showPrompts && <AssistantPrompts onSend={send} />}
+                </div>
+              )}
+            </div>
+            <AssistantComposer
+              input={input}
+              draft={draft}
+              setDraft={setDraft}
+              started={turns.length > 0 || !panel.prefs.welcomePrompts}
+              enterToSend={panel.prefs.enterToSend}
+              showPrompts={showPrompts}
+              setSuggestions={setSuggestions}
+              send={send}
+            />
           </div>
-          <AssistantComposer
-            input={input}
-            draft={draft}
-            setDraft={setDraft}
-            started={turns.length > 0}
-            showPrompts={showPrompts}
-            setSuggestions={setSuggestions}
-            send={send}
-          />
           {!mobile && <PanelHandles panel={panel} />}
         </Dialog.Content>
       </Dialog.Portal>

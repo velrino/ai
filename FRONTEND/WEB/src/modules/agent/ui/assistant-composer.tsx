@@ -9,6 +9,7 @@ type ComposerProps = {
   draft: string;
   setDraft: (value: string) => void;
   started: boolean;
+  enterToSend: boolean;
   showPrompts: boolean;
   setSuggestions: (value: boolean) => void;
   send: (turn: Turn) => void;
@@ -19,6 +20,7 @@ export function AssistantComposer({
   draft,
   setDraft,
   started,
+  enterToSend,
   showPrompts,
   setSuggestions,
   send,
@@ -46,6 +48,7 @@ export function AssistantComposer({
         }}
         onKeyDown={(event) => {
           if (
+            enterToSend &&
             event.key === "Enter" &&
             !event.shiftKey &&
             !event.nativeEvent.isComposing
