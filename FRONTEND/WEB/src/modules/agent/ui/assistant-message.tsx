@@ -33,25 +33,23 @@ export const AssistantMessage = memo(function AssistantMessage({
 
   return (
     <li className="space-y-4">
-      <p className="ms-auto w-fit max-w-[90%] rounded-2xl rounded-br-sm bg-cyan-500/10 px-4 py-2.5 whitespace-pre-wrap wrap-anywhere motion-safe:animate-in motion-safe:slide-in-from-bottom-2">
+      <p className="ms-auto w-fit max-w-[90%] rounded-2xl rounded-br-sm bg-cyan-500/10 px-4 py-2.5 whitespace-pre-wrap wrap-anywhere motion-safe:animate-in motion-safe:slide-in-from-bottom-2 motion-safe:blur-in-sm">
         <span className="sr-only">{t("agent.you")} </span>
         {turn.question}
       </p>
       <div className="flex items-start gap-2.5">
-        <AssistantOrb size={24} />
+        <AssistantOrb size={24} active={typing} />
         <div className="min-w-0 flex-1" aria-busy={typing}>
           {typing ? (
             <TypedReply key={text} text={text} onComplete={onComplete} />
           ) : (
-            <>
-              <p className="leading-relaxed">{text}</p>
-              {rows.length > 0 && (
-                <AssetCards rows={rows} history={data.history} label={text} />
-              )}
-            </>
+            <p className="leading-relaxed">{text}</p>
           )}
         </div>
       </div>
+      {!typing && rows.length > 0 && (
+        <AssetCards rows={rows} history={data.history} label={text} />
+      )}
     </li>
   );
 });

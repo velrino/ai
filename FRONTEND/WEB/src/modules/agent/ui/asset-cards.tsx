@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import styles from "./asset-cards.module.css";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,6 +30,8 @@ function WeekLine({ values }: { values: (number | null)[] }) {
     >
       <polyline
         points={points}
+        className={styles.line}
+        pathLength={1}
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -68,6 +71,7 @@ export function AssetCards({
   }, []);
   function step(direction: number) {
     const el = list.current!;
+    if (el.children.length < 2) return;
     const distance =
       el.children[1].getBoundingClientRect().left -
       el.children[0].getBoundingClientRect().left;
@@ -92,19 +96,19 @@ export function AssetCards({
     minimumFractionDigits: 2,
   });
   return (
-    <div className="mt-2">
+    <div className="relative -mx-5 mt-2">
       <ul
         ref={list}
         tabIndex={0}
         aria-label={label}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain rounded-xl p-0.5 pb-2 tabular-nums outline-offset-2 [scrollbar-width:thin] motion-safe:scroll-smooth"
+        className="flex gap-3 overflow-x-auto overscroll-x-contain px-5 py-1 tabular-nums -outline-offset-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-safe:scroll-smooth"
       >
         {rows.map((coin, i) => {
           const prices = history.movers.find((item) => item.id === coin.id);
           return (
             <li
               key={coin.id}
-              className="w-56 max-w-full shrink-0 snap-start motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-3 motion-safe:duration-300 motion-safe:fill-mode-both"
+              className="w-56 max-w-full shrink-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-3 motion-safe:duration-300 motion-safe:fill-mode-both"
               style={{ animationDelay: i * 60 + "ms" }}
             >
               <Card className="h-full gap-3 px-3 py-3">
@@ -150,27 +154,27 @@ export function AssetCards({
           );
         })}
       </ul>
-      {rows.length > 1 && !(edges.first && edges.last) && (
-        <div className="flex justify-end gap-1">
-          <Button
-            size="icon-sm"
-            variant="outline"
-            disabled={edges.first}
-            aria-label={t("previous")}
-            onClick={() => step(-1)}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="outline"
-            disabled={edges.last}
-            aria-label={t("next")}
-            onClick={() => step(1)}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
+      {!edges.first && (
+        <Button
+          size="icon"
+          variant="outline"
+          className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-background shadow-md dark:bg-background"
+          aria-label={t("previous")}
+          onClick={() => step(-1)}
+        >
+          <ChevronLeft />
+        </Button>
+      )}
+      {!edges.last && (
+        <Button
+          size="icon"
+          variant="outline"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-background shadow-md dark:bg-background"
+          aria-label={t("next")}
+          onClick={() => step(1)}
+        >
+          <ChevronRight />
+        </Button>
       )}
     </div>
   );
