@@ -7,7 +7,7 @@ const source =
 async function loadCoins() {
   if (process.argv.includes("--from-snapshot")) {
     const snapshot = new URL(
-      "../public/data/dashboard/top.json",
+      "../public/data/crypto/dashboard/top.json",
       import.meta.url,
     );
     return JSON.parse(await readFile(snapshot, "utf8")).records;
@@ -62,7 +62,7 @@ const files = {
 };
 for (const [name, dataset] of Object.entries(files)) {
   const file = new URL(
-    `../public/data/dashboard/${name}.json`,
+    `../public/data/crypto/dashboard/${name}.json`,
     import.meta.url,
   );
   const { records, ...metadata } = dataset;

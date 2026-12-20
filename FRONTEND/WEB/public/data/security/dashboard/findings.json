@@ -1,0 +1,100 @@
+[
+  {
+    "id": "DEMO-1014",
+    "product": "Atlas UI",
+    "severity": "critical",
+    "published": "2026-12-19",
+    "status": "open"
+  },
+  {
+    "id": "DEMO-1013",
+    "product": "Orbit API",
+    "severity": "high",
+    "published": "2026-12-19",
+    "status": "open"
+  },
+  {
+    "id": "DEMO-1012",
+    "product": "Northstar CLI",
+    "severity": "medium",
+    "published": "2026-12-18",
+    "status": "resolved"
+  },
+  {
+    "id": "DEMO-1011",
+    "product": "Tempo SDK",
+    "severity": "low",
+    "published": "2026-12-17",
+    "status": "resolved"
+  },
+  {
+    "id": "DEMO-1010",
+    "product": "Harbor Core",
+    "severity": "high",
+    "published": "2026-12-17",
+    "status": "open"
+  },
+  {
+    "id": "DEMO-1009",
+    "product": "Atlas UI",
+    "severity": "critical",
+    "published": "2026-12-17",
+    "status": "open"
+  },
+  {
+    "id": "DEMO-1008",
+    "product": "Orbit API",
+    "severity": "medium",
+    "published": "2026-12-16",
+    "status": "resolved"
+  },
+  {
+    "id": "DEMO-1007",
+    "product": "Northstar CLI",
+    "severity": "critical",
+    "published": "2026-12-15",
+    "status": "resolved"
+  },
+  {
+    "id": "DEMO-1006",
+    "product": "Tempo SDK",
+    "severity": "high",
+    "published": "2026-12-15",
+    "status": "open"
+  },
+  {
+    "id": "DEMO-1005",
+    "product": "Harbor Core",
+    "severity": "medium",
+    "published": "2026-12-14",
+    "status": "open"
+  },
+  {
+    "id": "DEMO-1004",
+    "product": "Atlas UI",
+    "severity": "low",
+    "published": "2026-12-14",
+    "status": "resolved"
+  },
+  {
+    "id": "DEMO-1003",
+    "product": "Orbit API",
+    "severity": "high",
+    "published": "2026-12-14",
+    "status": "resolved"
+  },
+  {
+    "id": "DEMO-1002",
+    "product": "Northstar CLI",
+    "severity": "critical",
+    "published": "2026-12-14",
+    "status": "open"
+  },
+  {
+    "id": "DEMO-1001",
+    "product": "Tempo SDK",
+    "severity": "medium",
+    "published": "2026-12-13",
+    "status": "resolved"
+  }
+]

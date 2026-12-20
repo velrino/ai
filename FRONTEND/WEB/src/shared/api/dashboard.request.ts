@@ -51,7 +51,7 @@ async function read<T>(
 ) {
   const data = await ApiResources.request({
     method: IApiRequestMethod.GET,
-    path: `/dashboard/${name}.json`,
+    path: `/crypto/dashboard/${name}.json`,
     signal,
   });
   if (

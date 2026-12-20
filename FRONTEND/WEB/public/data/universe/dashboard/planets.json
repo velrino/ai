@@ -1,0 +1,10 @@
+[
+  {"id":"mercury","diameter":4879,"distance":57.9,"period":88,"gravity":3.7},
+  {"id":"venus","diameter":12104,"distance":108.2,"period":224.7,"gravity":8.9},
+  {"id":"earth","diameter":12756,"distance":149.6,"period":365.2,"gravity":9.8},
+  {"id":"mars","diameter":6792,"distance":228,"period":687,"gravity":3.7},
+  {"id":"jupiter","diameter":142984,"distance":778.5,"period":4331,"gravity":23.1},
+  {"id":"saturn","diameter":120536,"distance":1432,"period":10747,"gravity":9},
+  {"id":"uranus","diameter":51118,"distance":2867,"period":30589,"gravity":8.7},
+  {"id":"neptune","diameter":49528,"distance":4515,"period":59800,"gravity":11}
+]
