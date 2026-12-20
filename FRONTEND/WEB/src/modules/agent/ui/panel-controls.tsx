@@ -1,5 +1,5 @@
 import { useLanguage } from "@/shared/language/language";
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/lib/utils";
 import type { Panel } from "../adapters/hooks/use-panel";
 import { defaults } from "../domain/panel";
 

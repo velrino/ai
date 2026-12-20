@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { SiteHeader } from "@/components/layout/site-header";
-import { Button } from "@/components/ui/button";
+import { SiteHeader } from "@/shared/components/layout/site-header";
+import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardDescription,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+} from "@/shared/components/ui/card";
+import { Input } from "@/shared/components/ui/input";
 import { useLanguage } from "@/shared/language/language";
 
 export function LoginPage() {

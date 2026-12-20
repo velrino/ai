@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { Check, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import { languages, useLanguage } from "./language";
 
 function Flag({ code, size }: { code: string; size: number }) {

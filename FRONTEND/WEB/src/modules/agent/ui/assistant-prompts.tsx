@@ -5,7 +5,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { useLanguage } from "@/shared/language/language";
 import { shortcuts, type Shortcut } from "../domain/market-query";
 import type { Turn } from "./assistant-message";

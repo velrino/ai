@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { ArrowUp, LayoutGrid } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { useLanguage } from "@/shared/language/language";
 import type { Turn } from "./assistant-message";
 

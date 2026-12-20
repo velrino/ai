@@ -1,1 +1,4 @@
-export { AdminHomePage as default } from "@/modules/admin/home"
+import { DomainPage } from "../domain-page";
+export default function Dashboard() {
+  return <DomainPage surface="dashboard" />;
+}

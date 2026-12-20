@@ -18,24 +18,27 @@ export const languages = [
 
 type Locale = (typeof languages)[number]["locale"];
 
-function language(search: string) {
-  const code = new URLSearchParams(search).get("lang")?.toLowerCase();
-  const current = languages.find((item) => item.locale.toLowerCase() === code) ?? languages[0];
+function language(search: string | null) {
+  const code = new URLSearchParams(search ?? "").get("lang")?.toLowerCase();
+  const current =
+    languages.find((item) => item.locale.toLowerCase() === code) ??
+    languages[0];
   const t = createTranslator({
     locale: current.locale,
     messages: current.locale === "pt-BR" ? ptBR : en,
   });
 
-  return { t, current, href: (path: string) => path + search };
+  return { t, current, search, href: (path: string) => path + (search ?? "") };
 }
 
 const LanguageContext = createContext<{
   value: ReturnType<typeof language>;
+  pushQuery: (key: string, value: string) => void;
   selectLanguage: (locale: Locale) => void;
 } | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [value, setValue] = useState(() => language(""));
+  const [value, setValue] = useState(() => language(null));
 
   function syncLanguage() {
     const next = language(window.location.search);
@@ -49,6 +52,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("popstate", syncLanguage);
   }, []);
 
+  function pushQuery(key: string, value: string) {
+    const url = new URL(window.location.href);
+    url.searchParams.set(key, value);
+    window.history.pushState(null, "", url);
+    syncLanguage();
+  }
+
   function selectLanguage(locale: Locale) {
     if (locale === value.current.locale) return;
     const url = new URL(window.location.href);
@@ -58,7 +68,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <LanguageContext value={{ value, selectLanguage }}>
+    <LanguageContext value={{ value, selectLanguage, pushQuery }}>
       {children}
     </LanguageContext>
   );
@@ -67,5 +77,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) throw new Error("LanguageProvider is required");
-  return { ...context.value, selectLanguage: context.selectLanguage };
+  return {
+    ...context.value,
+    pushQuery: context.pushQuery,
+    selectLanguage: context.selectLanguage,
+  };
 }

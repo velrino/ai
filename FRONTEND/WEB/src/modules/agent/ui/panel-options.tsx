@@ -7,8 +7,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { Switch } from "radix-ui";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/shared/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useLanguage } from "@/shared/language/language";
 import type { Panel } from "../adapters/hooks/use-panel";
 import { defaults } from "../domain/panel";

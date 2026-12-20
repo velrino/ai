@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./asset-cards.module.css";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
 import type {
   IApiCoin,
   IApiMarketHistory,
