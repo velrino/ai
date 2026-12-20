@@ -11,7 +11,13 @@ export interface Frame {
 export type Painter = (
   canvas: HTMLCanvasElement,
   invalidate: () => void,
-) => { draw: (frame: Frame) => void; dispose?: () => void } | undefined;
+) =>
+  | {
+      draw: (frame: Frame) => void;
+      animate?: (progress: number) => boolean;
+      dispose?: () => void;
+    }
+  | undefined;
 
 export function useCanvas(
   paint: Painter,
@@ -41,7 +47,13 @@ export function useCanvas(
       height = 0,
       visible = false;
     function resize() {
-      const scale = Math.min(devicePixelRatio, 1.65);
+      const scale = Math.min(
+        devicePixelRatio,
+        1.5,
+        Math.sqrt(
+          2200000 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
+        ),
+      );
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.round(width * scale);
@@ -55,8 +67,10 @@ export function useCanvas(
     function tick(now: number) {
       frame = 0;
       if (!stopped.current) {
-        schedule();
-        if (now - last < 32) return;
+        if (painter!.animate?.(progress.current) ?? true) {
+          schedule();
+          if (now - last < 31) return;
+        }
       }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -68,9 +82,21 @@ export function useCanvas(
       if (!width || !height) return;
       painter!.draw({ time, progress: progress.current, x, y, width, height });
     }
-    function schedule() {
-      if (visible && !frame) frame = requestAnimationFrame(tick);
+    function onModalChange() {
+      if (document.body.hasAttribute("data-choosing-experience")) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      } else schedule();
     }
+    function schedule() {
+      if (
+        visible &&
+        !frame &&
+        !document.body.hasAttribute("data-choosing-experience")
+      )
+        frame = requestAnimationFrame(tick);
+    }
+    document.addEventListener("experiencechange", onModalChange);
     invalidate.current = schedule;
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -87,6 +113,7 @@ export function useCanvas(
     window.addEventListener("pointermove", pointer);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
+      document.removeEventListener("experiencechange", onModalChange);
       invalidate.current = () => {};
       observer.disconnect();
       size.disconnect();

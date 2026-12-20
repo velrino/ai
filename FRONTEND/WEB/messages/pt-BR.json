@@ -67,8 +67,8 @@
     "criticalProducts": "Produtos com críticas em aberto",
     "resolvedItem": "Resolvida",
     "context": "Contexto",
-    "choose": "Escolha um contexto",
-    "hint": "Escolha o contexto que deseja explorar.",
+    "choose": "Escolha sua experiência",
+    "hint": "Selecione uma experiência para ver a prévia antes de entrar.",
     "crypto": "Cripto",
     "cryptoHint": "Compare preços, volume e tendências dos 50 maiores ativos.",
     "cve": "CVE / Vulnerabilidades",
@@ -130,7 +130,14 @@
     "assistant": "Assistente do painel",
     "ask": "Busque por nome ou palavra-chave ou escolha uma sugestão.",
     "summaryPrompt": "Resumir os dados",
-    "metricsPrompt": "Mostrar indicadores"
+    "metricsPrompt": "Mostrar indicadores",
+    "start": "Entrar",
+    "cryptoTitle": "Mercado em movimento",
+    "cryptoPath": "Bitcoin → Terra",
+    "universeTitle": "Além da Terra",
+    "universePath": "Terra → Campo profundo",
+    "cveTitle": "Cidade de riscos",
+    "cvePath": "Cidade → Globo"
   },
   "agent": {
     "name": "Assistente de mercado",
@@ -204,10 +211,6 @@
   },
   "journey": {
     "chapters": "Explorar cenas",
-    "play": "Retomar animação",
-    "pause": "Pausar animação",
-    "restart": "Voltar ao início",
-    "next": "Role para explorar",
     "coin": "Bitcoin",
     "signal": "Rede",
     "coinTitle": "O mercado em",
@@ -239,15 +242,19 @@
     "coins": "Top 50",
     "coinsTitle": "Um mercado,",
     "coinsAccent": "50 moedas.",
-    "coinsBody": "Cada órbita reúne ativos por valor de mercado. O Bitcoin fica no centro.",
+    "coinsBody": "Os maiores ativos se agrupam em torno do Bitcoin. Cada moeda mostra a variação de 24 horas da amostra.",
     "offline": "Totais ao vivo indisponíveis. Animação ilustrativa da rede.",
     "connecting": "Consultando transações de Bitcoin e Ethereum…",
     "global": "Global",
     "globalTitle": "Exposição",
     "globalEmphasis": "global.",
-    "globalBody": "A cidade vira um ponto em uma rede ilustrativa. Explore os casos de exemplo abaixo. As localizações são fictícias.",
+    "globalBody": "Passe o mouse nas rotas ou toque nos pontos para ver os casos de exemplo. Locais ilustrativos.",
     "field": "Além",
     "fieldTitle": "Campo profundo",
-    "fieldBody": "A Via Láctea se afasta entre galáxias espirais e elípticas. Uma visão artística do universo observável."
+    "fieldBody": "A Via Láctea se afasta entre galáxias espirais e elípticas. Uma visão artística do universo observável.",
+    "planet": "Terra",
+    "planetTitle": "Pelo",
+    "planetAccent": "mundo.",
+    "planetBody": "Bitcoin em dourado e Ethereum em azul. Os totais vêm do Blockchair. As rotas são ilustrativas e não indicam a localização das transações."
   }
 }

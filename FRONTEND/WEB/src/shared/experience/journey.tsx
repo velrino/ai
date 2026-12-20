@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Pause, Play } from "lucide-react";
+
 import { useLanguage } from "@/shared/language/language";
 import styles from "./journey.module.css";
 
@@ -7,7 +7,7 @@ export function useJourney(count: number) {
   const track = useRef<HTMLElement>(null);
   const progress = useRef(0);
   const [chapter, setChapter] = useState(0);
-  const [paused, setPaused] = useState(false);
+
   const [reduced, reduce] = useState(false);
   useEffect(() => {
     const el = track.current!;
@@ -54,9 +54,7 @@ export function useJourney(count: number) {
     chapter,
     progress,
     visit,
-    paused: paused || reduced,
-    reduced,
-    toggle: () => setPaused((v) => !v),
+    paused: reduced,
   };
 }
 
@@ -68,41 +66,19 @@ export function JourneyNav({
   labels: string[];
 }) {
   const { t } = useLanguage();
-  const { chapter, visit, toggle, paused, reduced } = journey;
-  const end = chapter === labels.length - 1;
+  const { chapter, visit } = journey;
   return (
-    <div className={styles.controls}>
-      <nav aria-label={t("journey.chapters")}>
-        {labels.map((label, i) => (
-          <button
-            key={i}
-            aria-current={i === chapter ? "step" : undefined}
-            onClick={() => visit(i)}
-          >
-            <span>0{i + 1}</span>
-            {label}
-          </button>
-        ))}
-      </nav>
-      <div className="flex items-center gap-3">
-        {!reduced && (
-          <button
-            aria-label={t(paused ? "journey.play" : "journey.pause")}
-            onClick={toggle}
-          >
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-          </button>
-        )}
+    <nav className={styles.controls} aria-label={t("journey.chapters")}>
+      {labels.map((label, i) => (
         <button
-          onClick={() => visit(end ? 0 : chapter + 1)}
-          aria-label={t(end ? "journey.restart" : "journey.next")}
+          key={i}
+          aria-current={i === chapter ? "step" : undefined}
+          onClick={() => visit(i)}
         >
-          <span className="hidden md:inline">
-            {t(end ? "journey.restart" : "journey.next")}
-          </span>
-          {end ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
+          <span>0{i + 1}</span>
+          {label}
         </button>
-      </div>
-    </div>
+      ))}
+    </nav>
   );
 }

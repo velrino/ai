@@ -30,8 +30,14 @@
 }
 @media (max-aspect-ratio: 1.02) {
   .caption {
+    z-index: 2;
+    pointer-events: none;
+    text-shadow: 0 1px 6px #080914;
     margin: auto auto 5svh;
     text-align: center;
+  }
+  .caption a {
+    pointer-events: auto;
   }
   .caption p {
     margin-inline: auto;
@@ -49,8 +55,7 @@
 .system {
   position: absolute;
   inset: 0;
-  opacity: var(--visible, 0);
-  transform: scale(var(--scale, 1));
+  opacity: 0;
 }
 .sun,
 .orbit,
@@ -86,6 +91,7 @@
   filter: drop-shadow(0 0 7px #beceff50);
 }
 .body small {
+  opacity: var(--labels, 0);
   position: absolute;
   top: 85%;
   font-size: 11px;
@@ -128,4 +134,13 @@
   .stars {
     mask-image: linear-gradient(black 45%, #0002 63%);
   }
+}
+
+.traveler {
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+.body[aria-pressed="true"] {
+  outline-color: rgb(217 217 255 / var(--labels, 0));
 }

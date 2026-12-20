@@ -38,14 +38,23 @@ export const particleMarket: Painter = (canvas) => {
   if (!ctx) return;
   const dots = coin();
   const sprites = new Map<string, HTMLCanvasElement>();
-  function token(symbol: string, i: number) {
+  function token(symbol: string, i: number, change: number) {
     const cached = sprites.get(symbol);
     if (cached) return cached;
     const face = document.createElement("canvas");
     face.width = face.height = 144;
     const c = face.getContext("2d")!;
     c.translate(72, 72);
-    const tint = ["#ffae48", "#93b7ff", "#62ecd1", "#ffce75", "#d699fc"][i % 5];
+    const tint =
+      [
+        "#ffb158",
+        "#a3aeff",
+        "#65eabb",
+        "#7bbcff",
+        "#ffcf43",
+        "#e8edff",
+        "#a48dff",
+      ][i] ?? (change < 0 ? "#ff946c" : "#ffcb7e");
     const metal = c.createLinearGradient(-48, -52, 44, 60);
     ["#fff8d8", tint, "#45291e", tint, "#fff9dc"].forEach((color, j) =>
       metal.addColorStop(j / 4, color),
@@ -72,94 +81,113 @@ export const particleMarket: Painter = (canvas) => {
     c.font = "bold 38px system-ui";
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText(symbol, 0, 0, 94);
+    c.fillText(symbol, 0, -11, 96);
+    c.fillStyle = change < 0 ? "#ff9986" : "#66f1c6";
+    c.font = "bold 21px ui-monospace, monospace";
+    c.fillText((change > 0 ? "+" : "") + change.toFixed(1) + "%", 0, 23, 85);
     sprites.set(symbol, face);
     return face;
   }
+  const cells = [5, 8, 8, 9, 8, 7, 5]
+    .flatMap((n, row) =>
+      Array.from({ length: n }, (_, i) => ({ x: i - (n - 1) / 2, y: row - 3 })),
+    )
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
   const palette = ["#f66a18", "#ff8f35", "#ffba64", "#ffe6a3", "#fff8e0"];
   return {
+    animate: (p) => p < 2.72,
     draw({ width: w, height: h, time, progress: p, x: mx, y: my }) {
       ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const zoom = Math.exp(-1.68 * p);
-      const radius = Math.min(w * 0.39, h * 0.342) * zoom;
+      if (p >= 2.72) return;
+      const world = transition(2.12, 2.72, p);
+      const network = transition(1, 1.97, p);
+      const reveal = transition(0.1, 0.78, p);
+      const zoom = Math.exp(1.52 * (1 - p));
+      const dx = Math.min(w * 0.102, h * 0.231) * zoom;
+      const dy = Math.min(h * 0.119, w * 0.119) * zoom;
+      const radius = Math.min(w * 0.38, h * 0.335) * Math.exp(-1.75 * p);
       ctx.translate(w / 2, h * 0.5);
-      const network = transition(1, 1.87, p);
-      const reveal = transition(0.09, 0.72, p);
-      const symbols = canvas.dataset.symbols?.split(",").slice(1) ?? [];
-      const spread = Math.min(w * 0.47, h * 0.84) * zoom * Math.exp(1.68);
-      const flat = Math.min(0.92, (h * 0.41) / Math.min(w * 0.47, h * 0.84));
-      const turn = 0.4 + 0.24 * sin(time * 0.7) + mx * 0.9 + p * tau;
+      const symbols = canvas.dataset.symbols?.split(",") ?? [];
+      const changes = canvas.dataset.changes?.split(",").map(Number) ?? [];
+      const turn = 0.4 + 0.24 * sin(time * 0.7) + mx * 0.75 + p * tau;
       const tilt = -0.15 + my * 0.65 + 0.1 * sin(time * 0.45);
-      if (network) {
-        // Bundle transactions into luminous paths. One pulse represents ~1,000 transfers.
-        const total = Math.min(
-          6000,
-          Math.round(Number(canvas.dataset.count ?? 2200000) / 1000),
-        );
+      const nodes = cells.map(({ x, y }, i) => {
+        const z = sin(i * 73 + time * 0.55);
+        const a = i * 2.39996 + time * 0.025;
+        const d = Math.sqrt(i / 50) * network;
+        const xx = (x + mx * z * 0.32) * dx + cos(a) * d * w * 0.43;
+        const yy = (y + my * z * 0.24) * dy + sin(a) * d * h * 0.38;
+        return {
+          x: xx,
+          y: yy + z * dy * 0.07,
+          r:
+            Math.min(dx, dy) *
+            (0.5 - 0.23 * Math.sqrt(i / 50)) *
+            (1 + 0.055 * z),
+        };
+      });
+      const fade = (1 - world) * reveal;
+      if (fade > 0) {
+        ctx.lineWidth = 0.9;
         ctx.globalCompositeOperation = "lighter";
-        for (let i = 0; i < 64; i++) {
-          const angle = i * 2.39996 + time * 0.022;
-          const length = spread * (2 + (i % 13) * 0.38);
-          const bend = 0.36 * sin(i * 51 + time * 0.16);
-          ctx.save();
-          ctx.scale(1, flat);
-          ctx.rotate(angle);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(length * 0.5, length * bend, length, 0);
-          ctx.strokeStyle = i % 4 ? "#ff802e" : "#7abaff";
-          ctx.globalAlpha = 0.16 * network;
-          ctx.stroke();
-          for (let j = i; j < total; j += 64) {
-            const t = (j * 0.618034 + time * (0.06 + 0.01 * (i % 9))) % 1;
-            const u = length * t,
-              v = length * (2 * bend * t * (1 - t) + 0.016 * sin(j * 321));
-            ctx.fillStyle = j % 5 ? ctx.strokeStyle : "#fffac2";
-            ctx.globalAlpha = network * (0.25 + 0.75 * sin(t * Math.PI));
-            ctx.fillRect(u, v, 1 + (j % 5), 2.6);
-            if (j % 6 === 0) {
-              ctx.globalAlpha *= 0.18;
-              ctx.fillRect(u - 10, v - 2, 22, 6);
+        for (let i = 1; i < nodes.length; i++) {
+          const node = nodes[i];
+          for (const target of [
+            Math.floor((i - 1) / 2),
+            (i * 7 + 3) % nodes.length,
+          ]) {
+            const other = nodes[target];
+            ctx.beginPath();
+            ctx.moveTo(node.x, node.y);
+            const bend = (node.x + other.x) / 2;
+            ctx.bezierCurveTo(bend, node.y, bend, other.y, other.x, other.y);
+            ctx.strokeStyle = i % 3 ? "#ff9e45" : "#76b9ff";
+            ctx.globalAlpha = fade * (0.14 + 0.36 * network);
+            ctx.stroke();
+            const pulses =
+              1 +
+              Math.round(
+                (network * Number(canvas.dataset.count ?? 2200000)) / 98000,
+              );
+            for (let j = 0; j < Math.min(pulses, 60); j++) {
+              const t =
+                  (time * (0.1 + 0.03 * (i % 5)) + i * 0.318 + j * 0.618) % 1,
+                k = 1 - t;
+              const px = k ** 3 * node.x + 3 * k * t * bend + t ** 3 * other.x;
+              const py = node.y + (other.y - node.y) * t * t * (3 - 2 * t);
+              ctx.fillStyle = ctx.strokeStyle;
+              ctx.globalAlpha = fade * 0.88;
+              ctx.fillRect(px, py, 2.4, 1.8);
+              ctx.globalAlpha = fade * 0.13;
+              ctx.fillRect(px - 3, py - 2, 9, 6);
             }
           }
-          ctx.restore();
         }
         ctx.globalCompositeOperation = "source-over";
-      }
-      let offset = 0;
-      for (const [ring, n] of [7, 11, 14, 17].entries()) {
-        const r = spread * (0.33 + 0.214 * ring);
-        ctx.globalAlpha = 0.23 * reveal;
-        ctx.strokeStyle = "#ffb466";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r, r * flat, 0, 0, tau);
-        ctx.stroke();
-        for (let i = 0; i < n; i++) {
-          const symbol = symbols[offset++];
-          if (!symbol || !reveal) continue;
-          const a =
-            (i * tau) / n +
-            ring * 1.75 +
-            (time * 0.046 + p * 0.42) * (ring % 2 ? -1 : 1);
-          const size =
-            spread * (0.105 + 0.043 * (1 - ring / 3)) * (0.9 + 0.1 * sin(a));
-          ctx.globalAlpha = reveal;
-          ctx.drawImage(
-            token(symbol, offset),
-            r * cos(a) - size / 2,
-            r * flat * sin(a) - size / 2,
-            size,
-            size,
-          );
-        }
+        nodes.forEach(({ x, y, r }, i) => {
+          if (i === 0 || !symbols[i]) return;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.transform(1, sin(time * 0.5 + i) * 0.08, 0, 0.95, 0, 0);
+          ctx.globalAlpha = fade;
+          ctx.shadowColor = changes[i] < 0 ? "#ff433c99" : "#ff983c99";
+          ctx.shadowBlur = r * 0.68;
+          ctx.fillStyle = "#612d10";
+          ctx.beginPath();
+          ctx.arc(0, r * 0.12, r, 0, tau);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.drawImage(token(symbols[i], i, changes[i]), -r, -r, r * 2, r * 2);
+          ctx.restore();
+        });
       }
       const cs = cos(turn),
         sn = sin(turn),
         ct = cos(tilt),
         st = sin(tilt);
       ctx.globalCompositeOperation = "lighter";
-      for (let i = 0; i < dots.length; i++) {
+      for (let i = 0; i < dots.length; i += p > 0.67 ? 4 : 1) {
         const [vx, vy, vz] = dots[i];
         const z = vz * cs - vx * sn,
           scale = radius / (1.06 - z * 0.14);
@@ -168,10 +196,10 @@ export const particleMarket: Painter = (canvas) => {
         const light = 0.5 + 0.5 * sin(i * 2.39996 + time + vy * 2);
         const size = (0.0038 + 0.008 * light) * radius + 0.3;
         ctx.fillStyle = palette[Math.floor(light * 4.99)];
-        ctx.globalAlpha = 0.4 + 0.34 * light;
+        ctx.globalAlpha = (1 - world) * (0.4 + 0.34 * light);
         ctx.fillRect(x, y, size, size);
         if (i % 9 === 0) {
-          ctx.globalAlpha = 0.055;
+          ctx.globalAlpha = 0.055 * (1 - world);
           ctx.fillRect(x - size * 2, y - size * 2, size * 5, size * 5);
         }
       }

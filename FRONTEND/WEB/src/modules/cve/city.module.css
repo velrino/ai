@@ -312,3 +312,49 @@
 .pin[data-level="medium"] {
   --signal: #c5a2ff;
 }
+.globe[aria-hidden="false"] {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.globe:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.globeTip {
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 216px;
+  pointer-events: none;
+  border: 1px solid #6effda66;
+  border-radius: 12px;
+  background: #03141bf5;
+  box-shadow:
+    0 10px 32px #0007,
+    inset 0 1px #baffee20;
+  padding: 13px;
+  font:
+    11px ui-monospace,
+    monospace;
+  color: #bcdae2;
+}
+.globeTip div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.globeTip div + div {
+  margin-top: 8px;
+}
+.globeTip strong {
+  font: 600 15px system-ui;
+  color: white;
+}
+.globeTip div:last-child {
+  border-top: 1px solid #ffffff26;
+  padding-top: 8px;
+  color: var(--accent);
+  font-size: 10px;
+}

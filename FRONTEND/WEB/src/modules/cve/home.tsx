@@ -14,7 +14,7 @@ import { DashboardStatus } from "@/shared/dashboard/loading";
 import { JourneyNav, useJourney } from "@/shared/experience/journey";
 import { useCanvas } from "@/shared/experience/use-canvas";
 import scene from "@/shared/experience/journey.module.css";
-import { globe } from "./globe";
+import { NetworkGlobe } from "./network-globe";
 import { city } from "./city";
 import styles from "./city.module.css";
 
@@ -37,7 +37,6 @@ function District({
 }) {
   const { t } = useLanguage();
   const products = [...new Set(rows.map((row) => String(row.product)))];
-  const world = useCanvas(globe, journey.progress, journey.paused);
   const canvas = useCanvas(
     city,
     journey.progress,
@@ -46,7 +45,13 @@ function District({
   );
   return (
     <section className={styles.district} aria-label={t("security.queue")}>
-      <canvas aria-hidden ref={world} className={styles.globe} />
+      <NetworkGlobe
+        rows={rows}
+        progress={journey.progress}
+        paused={journey.paused}
+        enabled={journey.chapter === 3}
+        select={select}
+      />
       <canvas aria-hidden ref={canvas} />
       {products.map((product, i) => {
         const findings = active.filter((row) => row.product === product);

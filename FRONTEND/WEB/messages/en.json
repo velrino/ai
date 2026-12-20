@@ -67,8 +67,8 @@
     "criticalProducts": "Products with critical findings",
     "resolvedItem": "Resolved",
     "context": "Context",
-    "choose": "Choose a context",
-    "hint": "Choose a workspace to explore.",
+    "choose": "Choose your experience",
+    "hint": "Select an experience to preview it before entering.",
     "crypto": "Crypto",
     "cryptoHint": "Compare prices, trading volume and trends for the top 50 assets.",
     "cve": "CVE / Vulnerabilities",
@@ -130,7 +130,14 @@
     "assistant": "Dashboard assistant",
     "ask": "Search by name or keyword, or choose a suggestion.",
     "summaryPrompt": "Summarize the dataset",
-    "metricsPrompt": "Show key figures"
+    "metricsPrompt": "Show key figures",
+    "start": "Enter",
+    "cryptoTitle": "A market in motion",
+    "cryptoPath": "Bitcoin → Earth",
+    "universeTitle": "Beyond Earth",
+    "universePath": "Earth → Deep field",
+    "cveTitle": "Risk skyline",
+    "cvePath": "City → Globe"
   },
   "agent": {
     "name": "Market assistant",
@@ -204,10 +211,6 @@
   },
   "journey": {
     "chapters": "Explore scenes",
-    "play": "Resume animation",
-    "pause": "Pause animation",
-    "restart": "Back to start",
-    "next": "Scroll to explore",
     "coin": "Bitcoin",
     "signal": "Network",
     "coinTitle": "A market in",
@@ -239,15 +242,19 @@
     "coins": "Top 50",
     "coinsTitle": "One market,",
     "coinsAccent": "50 coins.",
-    "coinsBody": "Each orbit holds a group of assets ranked by market cap. Bitcoin sits at the center.",
+    "coinsBody": "The largest assets cluster around Bitcoin. Each token shows its 24-hour change in the market snapshot.",
     "offline": "Live totals unavailable. The network animation is illustrative.",
     "connecting": "Checking Bitcoin and Ethereum transaction totals…",
     "global": "Global",
     "globalTitle": "Global",
     "globalEmphasis": "exposure.",
-    "globalBody": "The city becomes one point in an illustrative network. Explore all sample findings below. Locations are fictional.",
+    "globalBody": "Hover over a route or tap a beacon to inspect a sample finding. Locations are illustrative.",
     "field": "Beyond",
     "fieldTitle": "Deep field",
-    "fieldBody": "The Milky Way recedes into a field of spiral and elliptical galaxies. This is an artistic view of the observable universe."
+    "fieldBody": "The Milky Way recedes into a field of spiral and elliptical galaxies. This is an artistic view of the observable universe.",
+    "planet": "Earth",
+    "planetTitle": "Across the",
+    "planetAccent": "globe.",
+    "planetBody": "Bitcoin in gold, Ethereum in blue. The totals come from Blockchair. Routes illustrate activity, not the locations of transfers."
   }
 }

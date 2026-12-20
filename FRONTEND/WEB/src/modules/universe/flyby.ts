@@ -7,7 +7,7 @@ void main(){
 }`;
 const fragment = `#version 300 es
 precision highp float;
-uniform vec2 size, pointer, destination;
+uniform vec2 size, pointer;
 uniform sampler2D atlas;
 uniform bool mapped;
 uniform float time, progress, body;
@@ -31,13 +31,9 @@ float fbm(vec3 p){
 mat2 spin(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 void main(){
  float id=body,offset=progress;
- bool mobile=size.x/size.y<1.02;
- vec2 center=mobile?vec2(.5,.69):vec2(.74,.51);
- float unit=mobile?min(size.x*.24,size.y*.127):min(size.x*.135,size.y*.231);
- center+=destination*smoothstep(.24,1.,offset);
- float radius=unit*(id==0.?1.:1.55)*exp(-3.02*progress);
- vec2 uv=(gl_FragCoord.xy-size*center)/radius;
- uv-=pointer*.15;
+ float radius=size.x*(id==0.?.222:.434);
+ vec2 uv=(gl_FragCoord.xy-size*.5)/radius;
+ uv-=pointer*.09*(1.-smoothstep(.0,.85,progress));
  uv=spin(-.38+pointer.x*.08)*uv;
  float r=length(uv);
  if(r>2.15){pixel=vec4(0.);return;}
@@ -96,7 +92,7 @@ void main(){
      alpha=max(alpha,density);
    }
  }
- pixel=vec4(col,alpha*(1.-smoothstep(.74,.98,offset)));
+ pixel=vec4(col,alpha);
 }`;
 
 export const flyby: Painter = (canvas, invalidate) => {
@@ -148,27 +144,29 @@ export const flyby: Painter = (canvas, invalidate) => {
     gl.uniform1i(uniform("mapped"), 1);
     invalidate();
   });
-  const destination = uniform("destination");
+
   const size = uniform("size"),
     pointer = uniform("pointer"),
     clock = uniform("time"),
     position = uniform("progress"),
     body = uniform("body");
   return {
-    draw({ x, y, time, progress }) {
-      if (progress >= 1) {
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        return;
-      }
-      const selected = canvas.parentElement!.querySelector<HTMLElement>(
-        "[data-system] [aria-pressed=true]",
-      )!;
-      const system = selected.closest<HTMLElement>("[data-system]")!;
-      gl.uniform2f(
-        destination,
-        (selected.offsetLeft - system.clientWidth / 2) / canvas.clientWidth,
-        (system.clientHeight / 2 - selected.offsetTop) / canvas.clientHeight,
+    animate: (p) => p < 0.94,
+    draw({ x, y, time, progress, width }) {
+      if (progress >= 1.7) return;
+      // Keep shading cost proportional to the projected planet, in discrete steps.
+      const resolution = Math.min(
+        Math.round(width * Math.min(devicePixelRatio, 1.5)),
+        progress > 0.69
+          ? 96
+          : progress > 0.39
+            ? 256
+            : progress > 0.17
+              ? 512
+              : 1024,
       );
+      if (canvas.width !== resolution)
+        canvas.width = canvas.height = resolution;
       gl.uniform1f(body, Number(canvas.dataset.body));
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(size, canvas.width, canvas.height);

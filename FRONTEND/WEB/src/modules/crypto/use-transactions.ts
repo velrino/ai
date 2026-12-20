@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 
 export function useTransactions(active: boolean) {
-  const [count, setCount] = useState<number | null>();
+  const [count, setCount] = useState<{
+    bitcoin: number;
+    ethereum: number;
+    total: number;
+  } | null>();
   useEffect(() => {
     if (!active) return;
     let timer: number, request: AbortController | undefined;
@@ -23,7 +27,12 @@ export function useTransactions(active: boolean) {
         ];
         if (!counts.every((n) => Number.isSafeInteger(n) && n >= 0))
           throw new Error();
-        if (!current.signal.aborted) setCount(counts[0] + counts[1]);
+        if (!current.signal.aborted)
+          setCount({
+            bitcoin: counts[0],
+            ethereum: counts[1],
+            total: counts[0] + counts[1],
+          });
       } catch {
         if (!current.signal.aborted) setCount(null);
       } finally {

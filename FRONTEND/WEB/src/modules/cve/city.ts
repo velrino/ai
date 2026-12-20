@@ -83,33 +83,63 @@ function district(pins: HTMLButtonElement[]) {
 export const city: Painter = (canvas) => {
   const context = canvas.getContext("2d");
   if (!context) return;
-  const ctx = context;
+  // Rebuild the skyline only as the camera or product filter changes.
+  const skyline = document.createElement("canvas");
+  const ctx = skyline.getContext("2d")!;
+  let key = "";
+  let animate: (t: number) => void = () => {};
   const pins = Array.from(
     canvas.parentElement!.querySelectorAll<HTMLButtonElement>("[data-tower]"),
   );
   const blocks = district(pins);
   return {
-    draw({ width: w, height: h, time, progress, x: mx, y: my }) {
+    animate: (p) => p < 2.68,
+    draw({ width: w, height: h, time, progress }) {
+      const lift = Math.max(0, progress - 2);
+      if (lift >= 0.68) {
+        canvas.style.opacity = "0";
+        return;
+      }
+      const next = [
+        canvas.width,
+        canvas.height,
+        Math.min(progress, 2),
+        ...pins.map((pin) =>
+          pin.disabled ? "off" : pin.getAttribute("aria-pressed"),
+        ),
+      ].join(":");
+      canvas.style.opacity = String(1 - transition(0.12, 0.68, lift));
+      canvas.style.transformOrigin = w < 790 ? "50% 59%" : "70% 50%";
+      canvas.style.transform = lift
+        ? "scale(" + Math.exp(-3 * lift) + ")"
+        : "none";
+      if (next === key) {
+        if (lift < 0.68) animate(time);
+        return;
+      }
+      key = next;
+
+      if (skyline.width !== canvas.width || skyline.height !== canvas.height) {
+        skyline.width = canvas.width;
+        skyline.height = canvas.height;
+      }
+      const roofs: { distance: number; path: Path2D; light: number }[] = [];
+      const beams: ((time: number) => void)[] = [];
       const small = w < 790;
       const unit = small
         ? Math.min(w / 10.8, h / 11.35)
         : Math.min(w / 17.1, h / 11.6);
       // Logarithmic dolly keeps the apparent speed constant as the city recedes.
       const pull = Math.min(progress, 2) / 2;
-      const lift = Math.max(0, progress - 2);
-      canvas.style.opacity = String(1 - transition(0.12, 0.68, lift));
-      if (lift >= 0.68) return;
-      const rot = yaw + 0.47 * pull + mx * 0.12;
+      const rot = yaw + 0.47 * pull;
       const c = cos(rot),
         s = sin(rot),
-        pitch = 0.43 + pull * 0.36 + my * 0.06;
+        pitch = 0.43 + pull * 0.36;
       const rise = Math.sqrt(1 - pitch * pitch);
       const cx = w * (small ? 0.5 : 0.7),
         cy = h * ((small ? 0.7 : 0.61) - pull * 0.11);
       const scale =
-        unit *
-        (small ? 1 : 1.04) *
-        Math.exp(-3 * lift - pull * (small ? 0.96 : 1.19));
+        unit * (small ? 1 : 1.04) * Math.exp(-pull * (small ? 0.96 : 1.19));
       const depth = (x: number, z: number) => x * s + z * c;
       const point = (x: number, z: number, y = 0): Point => [
         cx + (x * c - z * s) * scale,
@@ -190,14 +220,19 @@ export const city: Painter = (canvas) => {
       const focus = blocks.find(
         (b) => b.pin?.getAttribute("aria-pressed") === "true",
       );
-      const wave = (time * 3.5) % 22;
+
       const order = blocks
         .map((b) => ({ b, d: depth(b.x, b.z) }))
         .sort((a, b) => a.d - b.d);
       for (const { b, d } of order) {
         const { x, z, size, height, seed, pin } = b;
         const [px, py] = point(x, z);
-        if (px < -scale || px > w + scale || py < -scale || py > h + scale * 5)
+        if (
+          px < (small ? 0 : w * 0.12) - scale ||
+          px > w + scale ||
+          py < -scale ||
+          py > h + scale * 5
+        )
           continue;
         const hot = pin?.dataset.hot === "true",
           enabled = pin && !pin.disabled;
@@ -291,17 +326,16 @@ export const city: Painter = (canvas) => {
                 color + "63",
               );
             }
-            const pulse = 0.2 + ((time * 0.43 + seed * 0.15) % 1) * (top - 0.2);
-            path(
-              [
-                point(x - r, z + r, pulse),
-                point(x + r, z + r, pulse),
-                point(x + r, z - r, pulse),
-              ],
-              "",
-              color,
-              1.8,
-            );
+            beams.push((t) => {
+              const pulse = 0.2 + ((t * 0.43 + seed * 0.15) % 1) * (top - 0.2);
+              context.beginPath();
+              context.moveTo(...point(x - r, z + r, pulse));
+              context.lineTo(...point(x + r, z + r, pulse));
+              context.lineTo(...point(x + r, z - r, pulse));
+              context.strokeStyle = color;
+              context.lineWidth = 1.8;
+              context.stroke();
+            });
             box(top, top + 0.15, size * 0.69, true);
             box(top + 0.15, top + 0.26, size * 0.39, true);
             const beacon = point(x, z, top + 0.3);
@@ -336,23 +370,19 @@ export const city: Painter = (canvas) => {
         } else {
           box(0, height, size, false);
           if (focus) {
-            const gap = Math.abs(Math.hypot(x - focus.x, z - focus.z) - wave);
-            if (gap < 1.1) {
-              const r = size / 2;
-              ctx.globalAlpha = brightness * (1 - gap / 1.1) * 0.65;
-              path(
-                [
-                  point(x - r, z - r, height),
-                  point(x + r, z - r, height),
-                  point(x + r, z + r, height),
-                  point(x - r, z + r, height),
-                ],
-                focus.pin?.dataset.hot === "true" ? "#ff9053" : "#52f6d2",
-              );
-              ctx.globalAlpha = brightness * (0.86 - pull * 0.08);
+            const distance = Math.hypot(x - focus.x, z - focus.z);
+            if (distance < 23) {
+              const r = size / 2,
+                roof = new Path2D();
+              roof.moveTo(...point(x - r, z - r, height));
+              roof.lineTo(...point(x + r, z - r, height));
+              roof.lineTo(...point(x + r, z + r, height));
+              roof.lineTo(...point(x - r, z + r, height));
+              roofs.push({ distance, path: roof, light: brightness * 0.65 });
             }
           }
-          if (height > 0.48 && scale > 24)
+          if (scale * size < 13 || brightness < 0.3) continue;
+          if (height > 0.48 && scale > 29)
             box(height, height + 0.095, size * 0.64, false);
           const r = size / 2;
           for (let k = 0.1; k < height - 0.06; k += Math.max(0.15, 4 / scale)) {
@@ -375,6 +405,25 @@ export const city: Painter = (canvas) => {
         }
       }
       ctx.globalAlpha = 1;
+      const signal = focus?.pin?.dataset.hot === "true" ? "#ff9053" : "#52f6d2";
+      animate = (t) => {
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.globalCompositeOperation = "copy";
+        context.drawImage(skyline, 0, 0);
+        context.globalCompositeOperation = "source-over";
+        context.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+        const wave = (t * 3.5) % 22;
+        context.fillStyle = signal;
+        for (const roof of roofs) {
+          const gap = Math.abs(roof.distance - wave);
+          if (gap >= 1.1) continue;
+          context.globalAlpha = roof.light * (1 - gap / 1.1);
+          context.fill(roof.path);
+        }
+        context.globalAlpha = 1;
+        for (const beam of beams) beam(t);
+      };
+      animate(time);
     },
   };
 };

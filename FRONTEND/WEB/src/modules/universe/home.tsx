@@ -27,8 +27,8 @@ export default function UniverseHome() {
   const { t, search } = useLanguage();
   const journey = useJourney(stages.length);
 
-  const stars = useCanvas(galaxy, journey.progress, journey.paused);
   const [planet, select] = useState<PlanetId>("earth");
+  const stars = useCanvas(galaxy, journey.progress, journey.paused, planet);
   const canvas = useCanvas(flyby, journey.progress, journey.paused, planet);
   const stage = stages[journey.chapter];
   const params = new URLSearchParams(search ?? "");
@@ -42,68 +42,67 @@ export default function UniverseHome() {
           title={t("space.atlas")}
           accent="text-violet-300"
         />
-        <canvas
-          data-body={bodyId[planet]}
+        <div
+          data-traveler
+          className={`${styles.object} ${styles.traveler}`}
           aria-hidden
-          ref={canvas}
-          className="peer pointer-events-none absolute inset-0 h-full w-full"
-        />
-        {stage === "world" && (
-          <div
-            className={`${styles.object} pointer-events-none peer-data-[ready=true]:hidden`}
-          >
+        >
+          <canvas
+            data-body={bodyId[planet]}
+            ref={canvas}
+            className="peer absolute inset-0 size-full"
+          />
+          <div className="peer-data-[ready=true]:hidden">
             <PlanetArt id={planet} />
           </div>
-        )}
+        </div>
         <canvas aria-hidden ref={stars} className={styles.stars} />
-        {
-          <div className={styles.object}>
-            <div
-              data-system
-              inert={stage !== "system"}
-              className={styles.system}
-              role="group"
-              aria-label={t("contexts.universe")}
-            >
-              <span className={styles.sun} />
-              {planets.map((id, i) => {
-                const angle = i * 2.4 - 0.7,
-                  r = 13 + i * 4.7;
-                return (
-                  <div key={id}>
-                    <div
-                      className={styles.orbit}
-                      style={{ width: r * 2 + "%" }}
-                    />
-                    <button
-                      aria-label={t(`contexts.${id}`)}
-                      title={t(`contexts.${id}`)}
-                      aria-pressed={id === planet}
-                      onClick={() => {
-                        select(id);
-                        journey.visit(0);
-                      }}
-                      className={styles.body}
+        <div className={styles.object}>
+          <div
+            data-system
+            inert={stage !== "system"}
+            className={styles.system}
+            role="group"
+            aria-label={t("contexts.universe")}
+          >
+            <span className={styles.sun} />
+            {planets.map((id, i) => {
+              const angle = i * 2.4 - 0.7,
+                r = 13 + i * 4.7;
+              return (
+                <div key={id}>
+                  <div
+                    className={styles.orbit}
+                    style={{ width: r * 2 + "%" }}
+                  />
+                  <button
+                    aria-label={t(`contexts.${id}`)}
+                    title={t(`contexts.${id}`)}
+                    aria-pressed={id === planet}
+                    onClick={() => {
+                      select(id);
+                      journey.visit(0);
+                    }}
+                    className={styles.body}
+                    style={{
+                      left: 50 + Math.cos(angle) * r + "%",
+                      top: 50 + Math.sin(angle) * r + "%",
+                    }}
+                  >
+                    <span
                       style={{
-                        left: 50 + Math.cos(angle) * r + "%",
-                        top: 50 + Math.sin(angle) * r + "%",
+                        width: i === 4 ? 44 : i === 5 ? 41 : i < 2 ? 21 : 30,
                       }}
                     >
-                      <span
-                        style={{
-                          width: i === 4 ? 44 : i === 5 ? 41 : i < 2 ? 21 : 30,
-                        }}
-                      >
-                        <PlanetArt id={id} />
-                      </span>
-                      <small>{t(`contexts.${id}`)}</small>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+                      {id !== planet && <PlanetArt id={id} />}
+                    </span>
+                    <small>{t(`contexts.${id}`)}</small>
+                  </button>
+                </div>
+              );
+            })}
           </div>
-        }
+        </div>
         <section className={styles.caption}>
           <div className={scene.reveal} key={stage + planet}>
             <p className="mb-3 font-mono text-xs tracking-[.22em] text-violet-200 uppercase">
