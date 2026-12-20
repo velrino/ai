@@ -15,21 +15,25 @@ Work from `FRONTEND/WEB`. For a review request, report findings without editing 
 
 ## Review module boundaries
 
-Use `src/modules/site/home`, `src/modules/auth/login` and `src/modules/admin/home` as examples of the classrooms pattern.
+- Keep route wiring and metadata in `src/app`. Keep feature-owned pages, components and domain logic together under `src/modules`. Use `src/modules/auth/login` as an example when a feature needs separate pages, UI and adapters.
+- Move genuinely reusable primitives, layout and cross-feature behavior into `src/shared`. Check that shared code depends on clear inputs or contracts instead of a feature's private state. Reuse the existing structure when adding a module.
+- Keep dataset-specific transformations and chart configuration in each domain adapter. The shared dashboard renders the adapter outputs, so additional domains can reuse the same admin route, shell and dashboard components.
 
-- Keep route wiring, metadata and layout ownership in `src/app`. Expose named pages through the module's `index.ts`. Check that other modules import the public entry point and internal files avoid circular imports through their own barrel.
-- Put pages in `src/modules/<area>/<feature>/ui/pages` and feature-specific components in the adjacent `ui` folder. Use kebab-case filenames and named React exports.
-- When needed, keep business rules in `domain` and external access in `adapters`, with related hooks and contracts under `adapters/hooks` and `adapters/types`. Only introduce folders that have a responsibility.
-- Reuse `src/components/ui` for primitives, `src/components/layout` for shared page structure and `src/shared` for cross-module behavior. Check that a new shared component has a clear owner and no dependency on a single feature's private state.
+## Apply AI Experiments conventions
 
-For example, a new markets page can expose `AdminMarketsPage` from `src/modules/admin/markets/index.ts`. The route at `src/app/admin/markets/page.tsx` can re-export it as default. Check direct navigation, the active sidebar item and the inherited layout.
+These conventions belong to this project. The module organization above also applies to projects with a shared visual identity.
+
+- Crypto, CVE and Universe each have a public home and a distinct mark. Reuse each mark in the shared experience switcher, options and desktop preview.
+- Open the experience picker automatically once per browser on the homepage without a `domain` query parameter. Direct domain links skip onboarding. Keep `domain`, `lang` and applicable filters in the query string.
+- Share chapter navigation, canvas scheduling and camera helpers under `src/shared/experience`. Keep the chapter buttons full-width at the bottom. During zoom transitions, track the focal object as its scale and position change. Verify that it stays visible and appears only once, including the Milky Way in Beyond.
+- During animation changes, profile affected scenes and any other scenes that share the renderer. Check continuous scroll, steady frames and reduced motion on desktop and mobile. Keep hidden scenes from drawing continuously.
 
 ## Compare the design and interactions
 
 | Surface | What to check |
 | --- | --- |
-| Admin | The local shadcn-admin adaptation lives in `src/components/layout`. The admin layout mounts one `AdminShell`. Reuse its header, sidebar and theme provider. Check that the skip link reaches a single `Main` with `id="content"`. Verify that the header and active item describe the current page. |
-| Site and login | Compare with `SiteHeader`, the public content width, heading hierarchy and action spacing. Keep the landing page's orange illustration styling scoped to its purpose. Check that leaving admin clears its theme overrides. |
+| Admin | The local shadcn-admin adaptation lives in `src/shared/components/layout`. The admin route mounts one `AdminShell` with a sticky header, sidebar and theme provider. Use the global dark theme tokens for card and sidebar backgrounds. Check that the skip link reaches a single `Main` with `id="content"`. Verify that the header and active item describe the current page. |
+| Site and login | Compare with `SiteHeader`, the public content width, heading hierarchy and action spacing. Keep each domain's illustration styling scoped to its home. Check that leaving admin clears its theme overrides. |
 | Shared UI | Inspect the local shadcn/ui Radix Nova variants, Lucide icons and Tailwind semantic tokens for background, foreground, muted text, borders, focus and sidebar. Compare spacing, radii, typography and control sizes. Preserve local customizations when updating components. |
 | Data and forms | Check loading, empty, error, retry and success states where applicable. Distinguish sample data and guest access from live data and authenticated sessions. Verify that tables, totals and filters agree. Check locale-aware dates, currencies and precision for small values. |
 
