@@ -17,7 +17,7 @@ export function useDomain() {
     : resolveDomain(new URLSearchParams(search).get("domain"));
 }
 
-type DashboardData<D extends DomainId> = {
+export type DashboardData<D extends DomainId = DomainId> = {
   kpis: Kpi[];
   table: TableData;
   insight: Insight;
