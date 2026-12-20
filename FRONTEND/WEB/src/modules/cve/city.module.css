@@ -1,0 +1,314 @@
+.console {
+  --accent: #52f6d2;
+  background: radial-gradient(
+    ellipse at 72% 42%,
+    #0c343b,
+    #040f18 59%,
+    #040b12
+  );
+}
+.district {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  isolation: isolate;
+}
+.district canvas {
+  width: 100%;
+  height: 100%;
+  mask-image:
+    linear-gradient(90deg, transparent 6%, #0002 28%, #000 53%),
+    linear-gradient(transparent 0%, #000 28%, #000 66%, transparent 99%);
+  mask-composite: intersect;
+}
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  --signal: #6cffe1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #06131bef;
+  color: var(--signal);
+  font:
+    500 11px ui-monospace,
+    monospace;
+  padding: 4px 5px 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--signal) 55%, transparent);
+  border-radius: 5px;
+  box-shadow: 0 3px 20px #010b11aa;
+  white-space: nowrap;
+}
+.pin[data-hot="true"] {
+  --signal: #ff9365;
+}
+.pin::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50%;
+  margin-left: var(--offset);
+  width: var(--tower-width);
+  height: var(--tower-height);
+}
+.pin b {
+  background: color-mix(in srgb, var(--signal) 18%, transparent);
+  padding: 3px 5px;
+  border-radius: 3px;
+}
+.pin[aria-pressed="true"],
+.pin:hover,
+.pin:focus-visible {
+  background: var(--signal);
+  color: #06111a;
+  box-shadow: 0 0 25px color-mix(in srgb, var(--signal) 35%, transparent);
+}
+.pin[aria-pressed="true"] b,
+.pin:hover b {
+  background: #06111a;
+  color: var(--signal);
+}
+.pin:disabled {
+  visibility: hidden;
+}
+.layout {
+  position: relative;
+  pointer-events: none;
+  width: min(88%, 80rem);
+  margin: auto;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 3vh;
+}
+.intro {
+  width: 41%;
+  pointer-events: auto;
+}
+.label,
+.summary {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font:
+    500 11px ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  gap: 9px;
+}
+.intro h1 {
+  font-size: clamp(3.3rem, 6.4vw, 7rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  margin: 24px 0;
+}
+.intro em {
+  font-style: normal;
+  color: var(--accent);
+  display: block;
+}
+.copy {
+  font-size: clamp(15px, 1.2vw, 19px);
+  line-height: 1.6;
+  color: #b5cbd4;
+  max-width: 22em;
+}
+.action {
+  display: inline-flex;
+  gap: 22px;
+  align-items: center;
+  padding: 14px 20px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #07141b;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 28px;
+}
+.action:hover {
+  background: #afffec;
+}
+.inspect {
+  position: absolute;
+  bottom: 4%;
+  right: 0;
+  width: min(37vw, 390px);
+  background: #041018e8;
+  border: 1px solid #9fe6e938;
+  border-radius: 10px;
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 40px #0004;
+}
+.summary {
+  padding: 5px 10px 5px 16px;
+  border-bottom: 1px solid #9fe6e924;
+  gap: 4px;
+  font-size: 10px;
+}
+.summary span {
+  margin-right: auto;
+}
+.summary button {
+  width: 32px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: white;
+  border: 1px solid #ffffff24;
+}
+.summary button:hover {
+  background: #ffffff20;
+}
+.readout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px 15px;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: #a6bfcc;
+}
+.readout strong {
+  font: 600 18px var(--font-sans);
+  color: white;
+}
+.readout :nth-child(even) {
+  justify-self: end;
+}
+.readout [data-critical] {
+  color: var(--accent);
+}
+.readout [data-critical="true"] {
+  color: #ff9365;
+}
+@media (max-width: 789px) {
+  .district {
+    top: 6%;
+    height: 49%;
+  }
+  .district canvas {
+    mask-image: linear-gradient(
+      transparent 0%,
+      black 40%,
+      black 66%,
+      transparent 99%
+    );
+  }
+  .layout {
+    width: min(92%, 460px);
+    flex-direction: column;
+    justify-content: end;
+    gap: 2svh;
+    padding-bottom: 2svh;
+  }
+  .intro {
+    width: 100%;
+    text-align: center;
+  }
+  .intro h1 {
+    font-size: clamp(30px, 7.7vw, 45px);
+    margin: 10px 0;
+  }
+  .intro em {
+    display: inline;
+  }
+  .label {
+    font-size: 9px;
+    justify-content: center;
+  }
+  .copy {
+    margin: auto;
+    max-width: 30em;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .inspect {
+    position: relative;
+    bottom: auto;
+    width: 100%;
+    order: -1;
+  }
+  .readout {
+    padding: 7px 12px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .readout strong {
+    font-size: 15px;
+  }
+  .summary {
+    padding: 3px 8px 3px 12px;
+  }
+  .action {
+    margin-top: 14px;
+    padding: 11px 18px;
+  }
+  .pin {
+    font-size: 9px;
+    padding: 4px;
+    gap: 3px;
+  }
+  .pin b {
+    padding: 2px 3px;
+  }
+}
+@media (max-width: 789px) and (max-height: 720px) {
+  .console header {
+    min-height: 60px;
+  }
+  .district {
+    height: 48%;
+    top: 5%;
+  }
+  .layout {
+    gap: 9px;
+    padding-bottom: 9px;
+  }
+  .intro h1 {
+    font-size: clamp(25px, 7vw, 34px);
+    margin: 6px 0;
+  }
+  .copy {
+    font-size: 12px;
+  }
+  .action {
+    margin-top: 9px;
+    padding-block: 8px;
+  }
+  .pin {
+    font-size: 8px;
+  }
+}
+@media (max-width: 789px) and (max-height: 625px) {
+  .label {
+    display: none;
+  }
+  .district {
+    height: 44%;
+    top: 6%;
+  }
+}
+
+.district canvas {
+  position: absolute;
+  inset: 0;
+}
+.district .globe {
+  mask-image: none;
+}
+.pin[data-level="high"] {
+  --signal: #ffcf58;
+}
+.pin[data-level="medium"] {
+  --signal: #c5a2ff;
+}
