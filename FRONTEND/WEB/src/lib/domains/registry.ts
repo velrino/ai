@@ -1,10 +1,10 @@
 import { createTranslator } from "next-intl";
 import messages from "../../../messages/en.json";
-import { CryptoAdapter } from "@/modules/crypto/adapter";
-import { CveAdapter } from "@/modules/cve/adapter";
-import { cveProvider } from "@/modules/cve/provider";
+import { CryptoAdapter } from "@/modules/home/crypto/adapter";
+import { CveAdapter } from "@/modules/home/cve/adapter";
+import { cveProvider } from "@/modules/home/cve/provider";
 import { API } from "@/shared/api/api.request";
-import { UniverseAdapter, universeProvider } from "@/modules/universe/adapter";
+import { UniverseAdapter, universeProvider } from "@/modules/home/universe/adapter";
 import { MockProvider } from "@/shared/dashboard/provider";
 const cryptoProvider = new MockProvider(API.dashboard.read);
 import type {
