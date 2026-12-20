@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import type { History, Metric } from "./types";
+import type { History, Metric } from "@/shared/dashboard/types";
 import { useLanguage } from "@/shared/language/language";
 
 export function HistoryCharts({ data }: { data: History }) {

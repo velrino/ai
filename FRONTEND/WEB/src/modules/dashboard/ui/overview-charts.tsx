@@ -17,7 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import type { Overview, CategoryChart } from "./types";
+import type { Overview, CategoryChart } from "@/shared/dashboard/types";
 import { useLanguage } from "@/shared/language/language";
 
 const palette = ["#f97316", "#6366f1", "#14b8a6", "#38bdf8", "#94a3b8"];

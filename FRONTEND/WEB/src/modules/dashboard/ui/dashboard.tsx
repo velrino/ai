@@ -1,12 +1,12 @@
 import { Assistant } from "@/modules/agent";
 import { useLanguage } from "@/shared/language/language";
-import { useDomainData } from "./use-domain-data";
-import { DashboardStatus } from "./loading";
+import { useDomainData } from "@/shared/dashboard/use-domain-data";
+import { DashboardStatus } from "@/shared/dashboard/loading";
 import { OverviewCharts } from "./overview-charts";
 import { HistoryCharts } from "./history-charts";
 import { DataTable } from "./data-table";
 import { Button } from "@/shared/components/ui/button";
-import type { DomainId, Overview } from "./types";
+import type { DomainId, Overview } from "@/shared/dashboard/types";
 
 export function Dashboard({ domain }: { domain: DomainId }) {
   const { state, retry } = useDomainData(domain);
