@@ -1,6 +1,16 @@
 # AI Experiments
 
-I use this personal project to learn about AI by building small experiments. Each domain has its own homepage. All domains use the [same admin dashboard](FRONTEND/WEB/src/shared/dashboard/dashboard.tsx). Adapters supply chart data, labels, controls and table columns.
+## Explore the experiences
+
+[Open AI Experiments](https://velrino.github.io/ai/)
+
+| Crypto | CVE | Universe |
+| :---: | :---: | :---: |
+| [![Crypto homepage with an animated Bitcoin coin](DOCS/ASSETS/CRYPTO/home.png)](https://velrino.github.io/ai/?domain=crypto) | [![CVE homepage with a city of color-coded vulnerability towers](DOCS/ASSETS/CVE/home.png)](https://velrino.github.io/ai/?domain=cve) | [![Universe homepage with a sunlit view of Earth](DOCS/ASSETS/UNIVERSE/home.png)](https://velrino.github.io/ai/?domain=universe) |
+| [Open home](https://velrino.github.io/ai/?domain=crypto) | [Open home](https://velrino.github.io/ai/?domain=cve) | [Open home](https://velrino.github.io/ai/?domain=universe) |
+| [Market dashboard](https://velrino.github.io/ai/admin/?domain=crypto) | [Vulnerability dashboard](https://velrino.github.io/ai/admin/?domain=cve) | [Solar System dashboard](https://velrino.github.io/ai/admin/?domain=universe) |
+
+I use this personal project to learn about AI by building small experiments. Each domain has its own homepage. All domains use the [same admin dashboard](FRONTEND/WEB/src/modules/dashboard/). Adapters supply chart data, labels, controls and table columns.
 
 [Open the dashboard in English](https://velrino.github.io/ai/admin/?lang=en-US) · [Abrir em português](https://velrino.github.io/ai/admin/?lang=pt-BR)
 
@@ -12,7 +22,7 @@ Choose a context in the header and select **Apply** to stay on the same page in 
 
 The CVE view uses [fictional findings](FRONTEND/WEB/public/data/security/dashboard/findings.json) for its counts, daily chart, table and summary. It has no live security feed. The [domain registry](FRONTEND/WEB/src/lib/domains/registry.ts) connects each adapter to a local provider. Future server providers can implement the [same data contract](FRONTEND/WEB/src/shared/dashboard/types.ts).
 
-The [Solar System atlas](FRONTEND/WEB/src/modules/universe/) uses a [local planet catalog](FRONTEND/WEB/public/data/universe/dashboard/planets.json) based on the [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/). Orbit progress is elapsed days divided by the mean orbital period. Planet artwork is illustrative.
+The [Solar System atlas](FRONTEND/WEB/src/modules/home/universe/) uses a [local planet catalog](FRONTEND/WEB/public/data/universe/dashboard/planets.json) based on the [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/). Orbit progress is elapsed days divided by the mean orbital period. Planet artwork is illustrative.
 
 ## Explore the homepages
 
@@ -54,7 +64,7 @@ Open [localhost:3000/admin/](http://localhost:3000/admin/). Use the language pic
 
 - [Market queries](FRONTEND/WEB/src/modules/agent/domain/market-query.ts) match prompts to coins and rank the results.
 - [Assistant UI](FRONTEND/WEB/src/modules/agent/ui/) renders the animated orb, conversation and market cards.
-- [Dashboard](FRONTEND/WEB/src/modules/crypto/) displays market share, trading volume, price changes and the top 50 table.
+- [Dashboard](FRONTEND/WEB/src/modules/dashboard/) displays market share, trading volume, price changes and the top 50 table.
 - [Data layer](FRONTEND/WEB/src/shared/api/) loads the local JSON files. To refresh them from CoinGecko, run `node scripts/dashboard-data.mjs` from `FRONTEND/WEB`.
 
 ## Add a domain
