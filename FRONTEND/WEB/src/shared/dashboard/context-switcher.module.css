@@ -1,0 +1,374 @@
+.trigger[data-context-trigger] {
+  margin-inline-end: auto;
+  min-width: 0;
+  flex-shrink: 1;
+  height: 40px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 11px;
+  border-color: color-mix(in srgb, var(--tone) 40%, var(--border));
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--tone) 14%, var(--background)),
+    var(--background)
+  );
+  gap: 9px;
+  cursor: pointer;
+}
+.trigger[data-context-trigger]:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--tone);
+}
+.indicator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid
+    color-mix(in srgb, var(--tone) 30%, var(--border));
+  color: var(--muted-foreground);
+}
+.indicator svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mark {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  background: radial-gradient(
+    circle at 32% 20%,
+    color-mix(in srgb, var(--tone) 28%, #11131d),
+    #11131d 85%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 40%, transparent);
+  color: var(--tone);
+}
+.mark::before,
+.mark::after,
+.mark > span {
+  content: "";
+  position: absolute;
+}
+/* Three gold blocks form an ascending ledger. */
+.mark[data-mark="crypto"]::before,
+.mark[data-mark="crypto"]::after,
+.mark[data-mark="crypto"] > span {
+  width: 35%;
+  height: 40%;
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+  background: conic-gradient(
+    from 60deg at 50% 44%,
+    #d5782a 0 120deg,
+    #ffac48 120deg 240deg,
+    #ffeba6 240deg
+  );
+}
+.mark[data-mark="crypto"]::before {
+  inset: 47% auto auto 14%;
+}
+.mark[data-mark="crypto"] > span {
+  inset: 32% auto auto 33%;
+}
+.mark[data-mark="crypto"]::after {
+  inset: 17% auto auto 52%;
+}
+/* The scan frame splits around a bright incident marker. */
+.mark[data-mark="cve"]::before {
+  inset: 22%;
+  rotate: 45deg;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  border-block-end-color: transparent;
+  box-shadow: 0 -3px 10px #52f6d233;
+}
+.mark[data-mark="cve"] > span {
+  inset: 38%;
+  rotate: 45deg;
+  border-radius: 1px;
+  background: #aaffeb;
+  box-shadow: 0 0 7px #52f6d2;
+}
+.mark[data-mark="cve"]::after {
+  inset: 69% 23% 25%;
+  background: currentColor;
+}
+/* A tilted orbit crosses a shaded planet and a pale moon. */
+.mark[data-mark="universe"]::before {
+  inset: 23%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 25%,
+    #f4eaff,
+    #ad8aff 42%,
+    #492585 76%
+  );
+  box-shadow: 0 0 7px #ac8cff65;
+}
+.mark[data-mark="universe"] > span {
+  inset: 35% 9%;
+  border: 1px solid #f6eaff;
+  border-block-start-color: #9879d7;
+  border-radius: 50%;
+  rotate: -33deg;
+}
+.mark[data-mark="universe"]::after {
+  inset: 14% 16% auto auto;
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff5d1;
+}
+.previewMark {
+  position: absolute;
+  inset: 18px auto auto 18px;
+}
+.previewMark .mark {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+@media (max-width: 760px) {
+  .previewMark {
+    display: none;
+  }
+}
+.dialog[data-experience-picker] {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  width: min(860px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  overflow: auto;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #ffffff24;
+  border-radius: 24px;
+  background: #0d1017;
+  color: #f6f8ff;
+  box-shadow: 0 30px 120px #000b;
+}
+.dialog > [data-slot="dialog-close"] {
+  z-index: 4;
+  background: #11151bcc;
+  color: white;
+  border-radius: 50%;
+  padding: 6px;
+}
+.choices {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  min-width: 0;
+}
+.eyebrow,
+.caption span {
+  font:
+    500 11px/1.45 ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.eyebrow span {
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+.heading[data-slot] {
+  font-size: clamp(25px, 3vw, 33px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border: 1px solid #ffffff17;
+  border-radius: 15px;
+  padding: 14px 12px;
+  background: #ffffff03;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.option:hover {
+  background: #ffffff0b;
+}
+.option:has(:checked) {
+  border-color: color-mix(in srgb, var(--tone) 68%, transparent);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--tone) 12%, transparent),
+    transparent
+  );
+}
+.option:has(:focus-visible) {
+  outline: 2px solid #fffd;
+  outline-offset: 2px;
+}
+.option .mark {
+  width: 36px;
+  height: 36px;
+}
+.option strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.option small {
+  font-size: 10px;
+  color: var(--tone);
+  margin-inline-start: 8px;
+}
+.desc {
+  display: block;
+  color: #adb4c2;
+  font-size: 12px;
+  line-height: 1.42;
+  margin-top: 4px;
+}
+.radio {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #ffffff44;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.option:has(:checked) .radio,
+.actions button:last-child {
+  background: var(--tone);
+  border-color: var(--tone);
+  color: #080a12;
+}
+.actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.actions button:last-child {
+  padding-inline: 17px;
+  height: 38px;
+  border-radius: 999px;
+}
+.actions button:last-child:hover {
+  filter: brightness(1.12);
+}
+.preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in srgb, var(--tone) 24%, #03050b),
+    #050811 73%
+  );
+  border-left: 1px solid #ffffff12;
+}
+.preview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(1px 1px at 8px 8px, #ffffff45, transparent) 0
+    0/19px 19px;
+  mask-image: linear-gradient(#000, transparent);
+}
+.art {
+  position: absolute;
+  inset: 0 0 15%;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.preview[data-preview="cve"] .art {
+  background-size: cover;
+  mask-image: linear-gradient(transparent, #000 19%, #000 65%, transparent);
+}
+.caption {
+  position: absolute;
+  bottom: 8%;
+  left: 8%;
+  right: 6%;
+}
+.caption strong {
+  display: block;
+  font-size: clamp(32px, 3.3vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+  margin-top: 10px;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art {
+    animation: arrive 0.48s ease-out both;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: scale(1.1);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .dialog[data-experience-picker] {
+    grid-template-columns: 1fr;
+    width: min(94vw, 445px);
+    border-radius: 18px;
+  }
+  .choices {
+    gap: 14px;
+    padding: 18px;
+  }
+  .eyebrow {
+    display: none;
+  }
+  .preview {
+    grid-row: 1;
+    height: clamp(98px, 20dvh, 160px);
+  }
+  .art,
+  .preview[data-preview="cve"] .art {
+    inset: 0 0 0 48%;
+    background-size: contain;
+  }
+  .caption {
+    inset: auto 42% 20% 5%;
+  }
+  .caption strong {
+    font-size: 24px;
+  }
+  .caption span {
+    font-size: 9px;
+  }
+  .option {
+    padding: 10px;
+    gap: 9px;
+  }
+  .option strong {
+    font-size: 13px;
+  }
+  .option .mark {
+    width: 30px;
+    height: 30px;
+  }
+  .desc {
+    font-size: 11px;
+  }
+  .trigger[data-context-trigger] {
+    gap: 5px;
+    font-size: 12px;
+  }
+}
